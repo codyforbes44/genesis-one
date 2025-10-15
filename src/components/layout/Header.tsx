@@ -76,6 +76,7 @@ export const Header = () => {
 
   const navItems = [
     { path: "/", label: "Home", icon: Home },
+    { path: "/dashboard", label: "Dashboard", icon: Layers, authRequired: true },
     { path: "/comparison", label: "Why Us?", icon: TrendingUp },
     { path: "/apply", label: "Apply", icon: FileText },
     { path: "/community", label: "Community", icon: Users },
