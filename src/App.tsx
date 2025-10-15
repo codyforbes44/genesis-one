@@ -19,6 +19,14 @@ import Rewards from "./pages/Rewards";
 import Discover from "./pages/Discover";
 import Library from "./pages/Library";
 import Insights from "./pages/Insights";
+import RequestAccess from "./pages/RequestAccess";
+import Research from "./pages/Research";
+import Documentation from "./pages/Documentation";
+import CodeRepository from "./pages/CodeRepository";
+import Security from "./pages/Security";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import TermsOfService from "./pages/TermsOfService";
+import CodeOfConduct from "./pages/CodeOfConduct";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -44,6 +52,14 @@ const App = () => (
           <Route path="/discover" element={<Discover />} />
           <Route path="/library" element={<Library />} />
           <Route path="/insights" element={<Insights />} />
+          <Route path="/request-access" element={<RequestAccess />} />
+          <Route path="/research" element={<Research />} />
+          <Route path="/documentation" element={<Documentation />} />
+          <Route path="/code-repository" element={<CodeRepository />} />
+          <Route path="/security" element={<Security />} />
+          <Route path="/privacy" element={<PrivacyPolicy />} />
+          <Route path="/terms" element={<TermsOfService />} />
+          <Route path="/code-of-conduct" element={<CodeOfConduct />} />
           <Route path="/auth" element={<Auth />} />
           <Route path="/admin/*" element={<Admin />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
