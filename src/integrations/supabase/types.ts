@@ -152,6 +152,98 @@ export type Database = {
         }
         Relationships: []
       }
+      bot_trades: {
+        Row: {
+          amount_in: number
+          amount_out: number
+          bot_id: string
+          executed_at: string
+          id: string
+          price: number
+          profit_loss: number | null
+          token_address: string
+          trade_type: string
+          transaction_hash: string | null
+          user_id: string
+        }
+        Insert: {
+          amount_in: number
+          amount_out: number
+          bot_id: string
+          executed_at?: string
+          id?: string
+          price: number
+          profit_loss?: number | null
+          token_address: string
+          trade_type: string
+          transaction_hash?: string | null
+          user_id: string
+        }
+        Update: {
+          amount_in?: number
+          amount_out?: number
+          bot_id?: string
+          executed_at?: string
+          id?: string
+          price?: number
+          profit_loss?: number | null
+          token_address?: string
+          trade_type?: string
+          transaction_hash?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bot_trades_bot_id_fkey"
+            columns: ["bot_id"]
+            isOneToOne: false
+            referencedRelation: "trading_bots"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      connected_apps: {
+        Row: {
+          app_icon: string | null
+          app_name: string
+          app_url: string
+          category: string | null
+          connected_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          last_used_at: string | null
+          permissions: string[] | null
+          user_id: string
+        }
+        Insert: {
+          app_icon?: string | null
+          app_name: string
+          app_url: string
+          category?: string | null
+          connected_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          last_used_at?: string | null
+          permissions?: string[] | null
+          user_id: string
+        }
+        Update: {
+          app_icon?: string | null
+          app_name?: string
+          app_url?: string
+          category?: string | null
+          connected_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          last_used_at?: string | null
+          permissions?: string[] | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -188,6 +280,228 @@ export type Database = {
         }
         Relationships: []
       }
+      referrals: {
+        Row: {
+          created_at: string
+          id: string
+          referred_id: string
+          referrer_id: string
+          reward_amount: number | null
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          referred_id: string
+          referrer_id: string
+          reward_amount?: number | null
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          referred_id?: string
+          referrer_id?: string
+          reward_amount?: number | null
+          status?: string
+        }
+        Relationships: []
+      }
+      swap_transactions: {
+        Row: {
+          amount_in: number
+          amount_out: number
+          chain: string
+          executed_at: string
+          id: string
+          price_impact: number | null
+          status: string
+          token_in: string
+          token_out: string
+          transaction_hash: string | null
+          user_id: string
+        }
+        Insert: {
+          amount_in: number
+          amount_out: number
+          chain: string
+          executed_at?: string
+          id?: string
+          price_impact?: number | null
+          status?: string
+          token_in: string
+          token_out: string
+          transaction_hash?: string | null
+          user_id: string
+        }
+        Update: {
+          amount_in?: number
+          amount_out?: number
+          chain?: string
+          executed_at?: string
+          id?: string
+          price_impact?: number | null
+          status?: string
+          token_in?: string
+          token_out?: string
+          transaction_hash?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      token_launches: {
+        Row: {
+          chain: string
+          created_at: string
+          description: string | null
+          id: string
+          initial_price: number | null
+          launch_date: string | null
+          liquidity_amount: number | null
+          logo_url: string | null
+          status: Database["public"]["Enums"]["launch_status"]
+          telegram_url: string | null
+          token_address: string | null
+          token_name: string
+          token_symbol: string
+          total_supply: number
+          twitter_url: string | null
+          updated_at: string
+          user_id: string
+          website_url: string | null
+        }
+        Insert: {
+          chain: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          initial_price?: number | null
+          launch_date?: string | null
+          liquidity_amount?: number | null
+          logo_url?: string | null
+          status?: Database["public"]["Enums"]["launch_status"]
+          telegram_url?: string | null
+          token_address?: string | null
+          token_name: string
+          token_symbol: string
+          total_supply: number
+          twitter_url?: string | null
+          updated_at?: string
+          user_id: string
+          website_url?: string | null
+        }
+        Update: {
+          chain?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          initial_price?: number | null
+          launch_date?: string | null
+          liquidity_amount?: number | null
+          logo_url?: string | null
+          status?: Database["public"]["Enums"]["launch_status"]
+          telegram_url?: string | null
+          token_address?: string | null
+          token_name?: string
+          token_symbol?: string
+          total_supply?: number
+          twitter_url?: string | null
+          updated_at?: string
+          user_id?: string
+          website_url?: string | null
+        }
+        Relationships: []
+      }
+      trading_bots: {
+        Row: {
+          ai_config: Json | null
+          created_at: string
+          id: string
+          max_investment: number
+          name: string
+          status: Database["public"]["Enums"]["bot_status"]
+          stop_loss_percentage: number | null
+          strategy: string
+          successful_trades: number | null
+          take_profit_percentage: number | null
+          target_tokens: string[]
+          total_profit: number | null
+          total_trades: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          ai_config?: Json | null
+          created_at?: string
+          id?: string
+          max_investment: number
+          name: string
+          status?: Database["public"]["Enums"]["bot_status"]
+          stop_loss_percentage?: number | null
+          strategy: string
+          successful_trades?: number | null
+          take_profit_percentage?: number | null
+          target_tokens: string[]
+          total_profit?: number | null
+          total_trades?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          ai_config?: Json | null
+          created_at?: string
+          id?: string
+          max_investment?: number
+          name?: string
+          status?: Database["public"]["Enums"]["bot_status"]
+          stop_loss_percentage?: number | null
+          strategy?: string
+          successful_trades?: number | null
+          take_profit_percentage?: number | null
+          target_tokens?: string[]
+          total_profit?: number | null
+          total_trades?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_rewards: {
+        Row: {
+          created_at: string
+          id: string
+          level: number
+          points: number
+          referral_code: string
+          referral_count: number | null
+          total_earned: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          level?: number
+          points?: number
+          referral_code: string
+          referral_count?: number | null
+          total_earned?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          level?: number
+          points?: number
+          referral_code?: string
+          referral_count?: number | null
+          total_earned?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -209,11 +523,66 @@ export type Database = {
         }
         Relationships: []
       }
+      wallet_transactions: {
+        Row: {
+          amount: number
+          chain: string
+          created_at: string
+          fee: number | null
+          from_address: string | null
+          id: string
+          metadata: Json | null
+          status: string
+          to_address: string | null
+          token_address: string | null
+          token_symbol: string | null
+          transaction_hash: string | null
+          transaction_type: Database["public"]["Enums"]["transaction_type"]
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          chain: string
+          created_at?: string
+          fee?: number | null
+          from_address?: string | null
+          id?: string
+          metadata?: Json | null
+          status?: string
+          to_address?: string | null
+          token_address?: string | null
+          token_symbol?: string | null
+          transaction_hash?: string | null
+          transaction_type: Database["public"]["Enums"]["transaction_type"]
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          chain?: string
+          created_at?: string
+          fee?: number | null
+          from_address?: string | null
+          id?: string
+          metadata?: Json | null
+          status?: string
+          to_address?: string | null
+          token_address?: string | null
+          token_symbol?: string | null
+          transaction_hash?: string | null
+          transaction_type?: Database["public"]["Enums"]["transaction_type"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      generate_referral_code: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -224,7 +593,17 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "architect" | "pioneer" | "initiate"
+      bot_status: "active" | "paused" | "stopped"
+      launch_status: "draft" | "pending" | "live" | "completed" | "cancelled"
       membership_status: "pending" | "approved" | "rejected" | "suspended"
+      transaction_type:
+        | "send"
+        | "receive"
+        | "swap"
+        | "launch"
+        | "bot_trade"
+        | "reward"
+        | "referral"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -353,7 +732,18 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "architect", "pioneer", "initiate"],
+      bot_status: ["active", "paused", "stopped"],
+      launch_status: ["draft", "pending", "live", "completed", "cancelled"],
       membership_status: ["pending", "approved", "rejected", "suspended"],
+      transaction_type: [
+        "send",
+        "receive",
+        "swap",
+        "launch",
+        "bot_trade",
+        "reward",
+        "referral",
+      ],
     },
   },
 } as const

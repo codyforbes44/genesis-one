@@ -10,6 +10,13 @@ import Network from "./pages/Network";
 import Grok from "./pages/Grok";
 import Auth from "./pages/Auth";
 import Admin from "./pages/Admin";
+import Launchpad from "./pages/Launchpad";
+import Swap from "./pages/Swap";
+import Trade from "./pages/Trade";
+import Analyze from "./pages/Analyze";
+import Wallet from "./pages/Wallet";
+import Rewards from "./pages/Rewards";
+import Discover from "./pages/Discover";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -26,6 +33,13 @@ const App = () => (
           <Route path="/membership" element={<Membership />} />
           <Route path="/network" element={<Network />} />
           <Route path="/grok" element={<Grok />} />
+          <Route path="/launchpad" element={<Launchpad />} />
+          <Route path="/swap" element={<Swap />} />
+          <Route path="/trade" element={<Trade />} />
+          <Route path="/analyze" element={<Analyze />} />
+          <Route path="/wallet" element={<Wallet />} />
+          <Route path="/rewards" element={<Rewards />} />
+          <Route path="/discover" element={<Discover />} />
           <Route path="/auth" element={<Auth />} />
           <Route path="/admin/*" element={<Admin />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
