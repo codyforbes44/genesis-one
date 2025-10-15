@@ -33,6 +33,7 @@ import Community from "./pages/Community";
 import Referrals from "./pages/Referrals";
 import Dashboard from "./pages/Dashboard";
 import NotFound from "./pages/NotFound";
+import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 
 const queryClient = new QueryClient();
 
@@ -66,12 +67,15 @@ const App = () => (
           <Route path="/terms" element={<TermsOfService />} />
           <Route path="/code-of-conduct" element={<CodeOfConduct />} />
           <Route path="/comparison" element={<Comparison />} />
-          <Route path="/apply" element={<Apply />} />
+          <Route path="/apply" element={<ProtectedRoute><Apply /></ProtectedRoute>} />
           <Route path="/community" element={<Community />} />
-          <Route path="/referrals" element={<Referrals />} />
-          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/referrals" element={<ProtectedRoute><Referrals /></ProtectedRoute>} />
+          <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+          <Route path="/wallet" element={<ProtectedRoute><Wallet /></ProtectedRoute>} />
+          <Route path="/trade" element={<ProtectedRoute><Trade /></ProtectedRoute>} />
+          <Route path="/rewards" element={<ProtectedRoute><Rewards /></ProtectedRoute>} />
           <Route path="/auth" element={<Auth />} />
-          <Route path="/admin/*" element={<Admin />} />
+          <Route path="/admin/*" element={<ProtectedRoute><Admin /></ProtectedRoute>} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
