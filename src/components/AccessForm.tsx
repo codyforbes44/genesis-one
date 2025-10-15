@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 import { Send, Terminal } from "lucide-react";
 
 export const AccessForm = () => {
@@ -14,17 +15,30 @@ export const AccessForm = () => {
     message: ""
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    // Show success toast with crypto theme
-    toast.success("Access Request Submitted", {
-      description: "Your request is being processed. We'll contact you via encrypted channels.",
-      duration: 5000,
-    });
+    try {
+      const { error } = await supabase.from('access_requests').insert([{
+        name: formData.name,
+        email: formData.email,
+        expertise: formData.expertise,
+        message: formData.message,
+        tier: 'Initiate',
+        status: 'pending' as any
+      }]);
+      
+      if (error) throw error;
+      
+      toast.success("Access Request Submitted", {
+        description: "Your request is being processed. We'll contact you via encrypted channels.",
+        duration: 5000,
+      });
 
-    // Reset form
-    setFormData({ name: "", email: "", expertise: "", message: "" });
+      setFormData({ name: "", email: "", expertise: "", message: "" });
+    } catch (error: any) {
+      toast.error(error.message || "Failed to submit request");
+    }
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -91,13 +105,14 @@ export const AccessForm = () => {
 
               <div className="space-y-2">
                 <Label htmlFor="expertise" className="text-foreground font-semibold">
-                  Area of Expertise
+                  Area of Expertise *
                 </Label>
                 <Input
                   id="expertise"
                   name="expertise"
                   value={formData.expertise}
                   onChange={handleChange}
+                  required
                   placeholder="e.g., Cryptography, Blockchain Development, DeFi"
                   className="bg-input/50 border-primary/30 focus:border-primary focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
                 />
