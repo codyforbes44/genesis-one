@@ -87,16 +87,16 @@ export const Header = () => {
   const isActive = (path: string) => location.pathname === path;
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 border-b border-primary/20 bg-background/80 backdrop-blur-xl">
-      <div className="container mx-auto px-4">
-        <div className="flex items-center justify-between h-16">
+    <header className="fixed top-0 left-0 right-0 z-50 border-b border-primary/20 bg-background/95 backdrop-blur-xl shadow-lg shadow-primary/5">
+      <div className="container mx-auto px-3 sm:px-4">
+        <div className="flex items-center justify-between h-14 sm:h-16">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2 group">
-            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center">
-              <Sparkles className="w-6 h-6 text-primary-foreground" />
+          <Link to="/" className="flex items-center gap-2 group flex-shrink-0">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-gradient-to-br from-secondary to-accent flex items-center justify-center shadow-[0_0_20px_rgba(255,215,0,0.3)]">
+              <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-secondary-foreground" />
             </div>
             <div className="hidden sm:block">
-              <span className="text-xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+              <span className="text-base sm:text-xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
                 GENESIS ONE
               </span>
               <p className="text-xs text-muted-foreground">Satoshi's Society</p>
@@ -122,12 +122,13 @@ export const Header = () => {
           </nav>
 
           {/* Desktop Actions */}
-          <div className="hidden md:flex items-center gap-2">
+          <div className="hidden lg:flex items-center gap-2 flex-shrink-0">
             <WalletConnect />
             {!user ? (
               <Button
                 onClick={() => navigate("/auth")}
-                className="bg-primary hover:bg-primary/90"
+                size="sm"
+                className="bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 shadow-[0_0_20px_rgba(200,220,240,0.3)]"
               >
                 <LogIn className="w-4 h-4 mr-2" />
                 Sign In
@@ -137,7 +138,8 @@ export const Header = () => {
                 {isAdmin && (
                   <Button
                     onClick={() => navigate("/admin")}
-                    className="bg-secondary hover:bg-secondary/90"
+                    size="sm"
+                    className="bg-gradient-to-r from-secondary to-secondary/80 hover:from-secondary/90 hover:to-secondary/70"
                   >
                     <Shield className="w-4 h-4 mr-2" />
                     Admin
@@ -145,8 +147,9 @@ export const Header = () => {
                 )}
                 <Button
                   onClick={handleSignOut}
+                  size="sm"
                   variant="outline"
-                  className="border-primary/30"
+                  className="border-primary/30 hover:bg-primary/10"
                 >
                   Sign Out
                 </Button>
@@ -157,9 +160,10 @@ export const Header = () => {
           {/* Mobile Menu Button */}
           <Button
             variant="ghost"
-            size="icon"
-            className="md:hidden"
+            size="sm"
+            className="lg:hidden flex-shrink-0"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label="Toggle menu"
           >
             {mobileMenuOpen ? (
               <X className="w-5 h-5" />
@@ -171,26 +175,26 @@ export const Header = () => {
 
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden py-4 border-t border-primary/20 animate-fade-in">
-            <nav className="flex flex-col gap-2 mb-4">
+          <div className="lg:hidden py-4 border-t border-primary/20 animate-fade-in max-h-[calc(100vh-4rem)] overflow-y-auto">
+            <nav className="flex flex-col gap-1 mb-4 max-h-[60vh] overflow-y-auto">
               {navItems.map((item) => (
                 <Link
                   key={item.path}
                   to={item.path}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`px-4 py-3 rounded-lg font-medium transition-all flex items-center gap-2 ${
+                  className={`px-4 py-2.5 rounded-lg font-medium transition-all flex items-center gap-3 text-sm ${
                     isActive(item.path)
-                      ? "bg-primary/10 text-primary"
+                      ? "bg-secondary/10 text-secondary border border-secondary/20"
                       : "text-muted-foreground hover:text-foreground hover:bg-primary/5"
                   }`}
                 >
-                  <item.icon className="w-4 h-4" />
-                  {item.label}
+                  <item.icon className="w-4 h-4 flex-shrink-0" />
+                  <span>{item.label}</span>
                 </Link>
               ))}
             </nav>
 
-            <div className="flex flex-col gap-2 px-4">
+            <div className="flex flex-col gap-2 px-4 pt-4 border-t border-primary/20">
               <WalletConnect />
               {!user ? (
                 <Button
@@ -198,7 +202,8 @@ export const Header = () => {
                     navigate("/auth");
                     setMobileMenuOpen(false);
                   }}
-                  className="w-full bg-primary hover:bg-primary/90"
+                  size="sm"
+                  className="w-full bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70"
                 >
                   <LogIn className="w-4 h-4 mr-2" />
                   Sign In
@@ -211,7 +216,8 @@ export const Header = () => {
                         navigate("/admin");
                         setMobileMenuOpen(false);
                       }}
-                      className="w-full bg-secondary hover:bg-secondary/90"
+                      size="sm"
+                      className="w-full bg-gradient-to-r from-secondary to-secondary/80 hover:from-secondary/90 hover:to-secondary/70"
                     >
                       <Shield className="w-4 h-4 mr-2" />
                       Admin
@@ -222,6 +228,7 @@ export const Header = () => {
                       handleSignOut();
                       setMobileMenuOpen(false);
                     }}
+                    size="sm"
                     variant="outline"
                     className="w-full border-primary/30"
                   >

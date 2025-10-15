@@ -1,127 +1,144 @@
 import { Github, Twitter, MessageSquare, Shield } from "lucide-react";
+import { Link } from "react-router-dom";
 
 export const Footer = () => {
   return (
-    <footer className="relative py-16 border-t border-primary/20 bg-card/30 backdrop-blur-sm">
+    <footer className="relative py-12 md:py-16 border-t border-primary/20 bg-card/30 backdrop-blur-sm">
       <div className="container mx-auto px-4">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-12 mb-8 md:mb-12">
           {/* Brand */}
-          <div className="space-y-4">
-            <h3 className="text-2xl font-bold">
-              <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-                GENESIS ONE
-              </span>
-            </h3>
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              Building the decentralized future, one block at a time. Inspired by Satoshi's vision.
+          <div className="space-y-4 col-span-1 sm:col-span-2 lg:col-span-1">
+            <Link to="/">
+              <h3 className="text-xl md:text-2xl font-bold hover:opacity-80 transition-opacity">
+                <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+                  GENESIS ONE
+                </span>
+              </h3>
+            </Link>
+            <p className="text-sm text-muted-foreground leading-relaxed max-w-xs">
+              Elite blockchain investment syndicate. $2.8B+ AUM. 347% average annual returns.
             </p>
-            <div className="flex gap-4">
+            <div className="flex gap-3">
               <a
-                href="#"
-                className="w-10 h-10 rounded-lg bg-primary/10 hover:bg-primary/20 flex items-center justify-center transition-colors duration-300"
+                href="https://twitter.com/genesisone"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-10 h-10 rounded-lg bg-primary/10 hover:bg-primary/20 flex items-center justify-center transition-all duration-300 hover:scale-110"
+                aria-label="Twitter"
               >
                 <Twitter className="w-5 h-5 text-primary" />
               </a>
               <a
-                href="#"
-                className="w-10 h-10 rounded-lg bg-primary/10 hover:bg-primary/20 flex items-center justify-center transition-colors duration-300"
+                href="https://github.com/genesisone"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-10 h-10 rounded-lg bg-primary/10 hover:bg-primary/20 flex items-center justify-center transition-all duration-300 hover:scale-110"
+                aria-label="GitHub"
               >
                 <Github className="w-5 h-5 text-primary" />
               </a>
               <a
-                href="#"
-                className="w-10 h-10 rounded-lg bg-primary/10 hover:bg-primary/20 flex items-center justify-center transition-colors duration-300"
+                href="https://t.me/genesisone"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-10 h-10 rounded-lg bg-primary/10 hover:bg-primary/20 flex items-center justify-center transition-all duration-300 hover:scale-110"
+                aria-label="Telegram"
               >
                 <MessageSquare className="w-5 h-5 text-primary" />
               </a>
             </div>
           </div>
 
-          {/* Quick Links */}
+          {/* Platform */}
           <div>
-            <h4 className="font-bold text-foreground mb-4">Explore</h4>
+            <h4 className="font-bold text-foreground mb-3 md:mb-4 text-sm md:text-base">Platform</h4>
             <ul className="space-y-2">
               <li>
-                <a href="#manifesto" className="text-muted-foreground hover:text-primary transition-colors duration-200">
-                  Manifesto
-                </a>
+                <Link to="/manifesto" className="text-sm text-muted-foreground hover:text-secondary transition-colors duration-200">
+                  Investment Thesis
+                </Link>
               </li>
               <li>
-                <a href="#access-form" className="text-muted-foreground hover:text-primary transition-colors duration-200">
-                  Request Access
-                </a>
+                <Link to="/membership" className="text-sm text-muted-foreground hover:text-secondary transition-colors duration-200">
+                  Membership Tiers
+                </Link>
               </li>
               <li>
-                <a href="#" className="text-muted-foreground hover:text-primary transition-colors duration-200">
-                  Library
-                </a>
+                <Link to="/request-access" className="text-sm text-muted-foreground hover:text-secondary transition-colors duration-200">
+                  Apply Now
+                </Link>
               </li>
               <li>
-                <a href="#" className="text-muted-foreground hover:text-primary transition-colors duration-200">
-                  Research
-                </a>
+                <Link to="/insights" className="text-sm text-muted-foreground hover:text-secondary transition-colors duration-200">
+                  Market Intelligence
+                </Link>
               </li>
             </ul>
           </div>
 
           {/* Resources */}
           <div>
-            <h4 className="font-bold text-foreground mb-4">Resources</h4>
+            <h4 className="font-bold text-foreground mb-3 md:mb-4 text-sm md:text-base">Resources</h4>
             <ul className="space-y-2">
               <li>
-                <a href="#" className="text-muted-foreground hover:text-primary transition-colors duration-200">
+                <Link to="/library" className="text-sm text-muted-foreground hover:text-secondary transition-colors duration-200">
+                  Knowledge Library
+                </Link>
+              </li>
+              <li>
+                <Link to="/research" className="text-sm text-muted-foreground hover:text-secondary transition-colors duration-200">
+                  Research Reports
+                </Link>
+              </li>
+              <li>
+                <Link to="/documentation" className="text-sm text-muted-foreground hover:text-secondary transition-colors duration-200">
                   Documentation
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#" className="text-muted-foreground hover:text-primary transition-colors duration-200">
-                  White Papers
-                </a>
-              </li>
-              <li>
-                <a href="#" className="text-muted-foreground hover:text-primary transition-colors duration-200">
+                <Link to="/code-repository" className="text-sm text-muted-foreground hover:text-secondary transition-colors duration-200">
                   Code Repository
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#" className="text-muted-foreground hover:text-primary transition-colors duration-200">
+                <Link to="/security" className="text-sm text-muted-foreground hover:text-secondary transition-colors duration-200">
                   Security
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
 
           {/* Legal */}
           <div>
-            <h4 className="font-bold text-foreground mb-4">Legal</h4>
+            <h4 className="font-bold text-foreground mb-3 md:mb-4 text-sm md:text-base">Legal</h4>
             <ul className="space-y-2">
               <li>
-                <a href="#" className="text-muted-foreground hover:text-primary transition-colors duration-200">
+                <Link to="/privacy" className="text-sm text-muted-foreground hover:text-secondary transition-colors duration-200">
                   Privacy Policy
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#" className="text-muted-foreground hover:text-primary transition-colors duration-200">
+                <Link to="/terms" className="text-sm text-muted-foreground hover:text-secondary transition-colors duration-200">
                   Terms of Service
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#" className="text-muted-foreground hover:text-primary transition-colors duration-200">
+                <Link to="/code-of-conduct" className="text-sm text-muted-foreground hover:text-secondary transition-colors duration-200">
                   Code of Conduct
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
         </div>
 
         {/* Bottom Bar */}
-        <div className="pt-8 border-t border-primary/20 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-sm text-muted-foreground">
-            © 2009-2025 Genesis One. All rights reserved.
+        <div className="pt-6 md:pt-8 border-t border-primary/20 flex flex-col sm:flex-row justify-between items-center gap-3 md:gap-4">
+          <p className="text-xs md:text-sm text-muted-foreground text-center sm:text-left">
+            © 2009-{new Date().getFullYear()} Genesis One LLC. All rights reserved.
           </p>
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Shield className="w-4 h-4 text-primary" />
-            <span className="font-mono">Encrypted & Decentralized</span>
+          <div className="flex items-center gap-2 text-xs md:text-sm text-muted-foreground">
+            <Shield className="w-4 h-4 text-secondary flex-shrink-0" />
+            <span className="font-mono">SOC 2 Certified</span>
           </div>
         </div>
       </div>
