@@ -11,6 +11,7 @@ import { LiveMetricsTicker } from "@/components/LiveMetricsTicker";
 import { DealTicker } from "@/components/DealTicker";
 import { SecuritySection } from "@/components/SecuritySection";
 import { ComplianceBadges } from "@/components/ComplianceBadges";
+import { ROICalculator } from "@/components/ROICalculator";
 
 const Home = () => {
   return (
@@ -23,6 +24,7 @@ const Home = () => {
         <DealTicker />
         <ManifestoSection />
         <MembershipTiers />
+        <ROICalculator />
         <SecuritySection />
         <TestimonialsSection />
         <NetworkStatus />

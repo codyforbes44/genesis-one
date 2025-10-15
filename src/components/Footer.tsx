@@ -73,6 +73,11 @@ export const Footer = () => {
                   Market Intelligence
                 </Link>
               </li>
+              <li>
+                <Link to="/comparison" className="text-sm text-muted-foreground hover:text-secondary transition-colors duration-200">
+                  Why Us?
+                </Link>
+              </li>
             </ul>
           </div>
 
