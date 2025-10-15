@@ -1,6 +1,7 @@
 import { Check, Zap, Crown, Gem, Star, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { ScarcityIndicator } from "@/components/ScarcityIndicator";
 
 const tiers = [
   {
@@ -168,6 +169,9 @@ export const MembershipTiers = () => {
                     </li>
                   ))}
                 </ul>
+
+                {/* Scarcity Indicator */}
+                <ScarcityIndicator tier={tier.name} />
 
                 {/* CTA */}
                 <Button

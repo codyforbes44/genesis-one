@@ -7,18 +7,26 @@ import { AccessForm } from "@/components/AccessForm";
 import { NetworkStatus } from "@/components/NetworkStatus";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/Footer";
+import { LiveMetricsTicker } from "@/components/LiveMetricsTicker";
+import { DealTicker } from "@/components/DealTicker";
+import { SecuritySection } from "@/components/SecuritySection";
+import { ComplianceBadges } from "@/components/ComplianceBadges";
 
 const Home = () => {
   return (
     <div className="relative min-h-screen bg-background text-foreground">
       <ParticleField />
       <Header />
+      <LiveMetricsTicker />
       <div className="pt-16">
         <HeroSection />
+        <DealTicker />
         <ManifestoSection />
         <MembershipTiers />
+        <SecuritySection />
         <TestimonialsSection />
         <NetworkStatus />
+        <ComplianceBadges />
         <div id="access-form" className="py-20">
           <AccessForm />
         </div>

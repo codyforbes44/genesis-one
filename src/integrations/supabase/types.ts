@@ -202,6 +202,42 @@ export type Database = {
           },
         ]
       }
+      compliance_badges: {
+        Row: {
+          badge_name: string
+          badge_type: string
+          created_at: string
+          description: string | null
+          display_order: number
+          icon_url: string | null
+          id: string
+          is_active: boolean
+          verification_url: string | null
+        }
+        Insert: {
+          badge_name: string
+          badge_type: string
+          created_at?: string
+          description?: string | null
+          display_order?: number
+          icon_url?: string | null
+          id?: string
+          is_active?: boolean
+          verification_url?: string | null
+        }
+        Update: {
+          badge_name?: string
+          badge_type?: string
+          created_at?: string
+          description?: string | null
+          display_order?: number
+          icon_url?: string | null
+          id?: string
+          is_active?: boolean
+          verification_url?: string | null
+        }
+        Relationships: []
+      }
       connected_apps: {
         Row: {
           app_icon: string | null
@@ -244,6 +280,39 @@ export type Database = {
         }
         Relationships: []
       }
+      deal_ticker: {
+        Row: {
+          amount: number
+          created_at: string
+          deal_type: string
+          exit_date: string | null
+          id: string
+          is_active: boolean
+          roi_percentage: number | null
+          token_symbol: string | null
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          deal_type: string
+          exit_date?: string | null
+          id?: string
+          is_active?: boolean
+          roi_percentage?: number | null
+          token_symbol?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          deal_type?: string
+          exit_date?: string | null
+          id?: string
+          is_active?: boolean
+          roi_percentage?: number | null
+          token_symbol?: string | null
+        }
+        Relationships: []
+      }
       library_documents: {
         Row: {
           author: string | null
@@ -283,6 +352,57 @@ export type Database = {
           title?: string
           updated_at?: string
           views?: number | null
+        }
+        Relationships: []
+      }
+      live_metrics: {
+        Row: {
+          display_order: number
+          id: string
+          metric_name: string
+          metric_value: string
+          updated_at: string
+        }
+        Insert: {
+          display_order?: number
+          id?: string
+          metric_name: string
+          metric_value: string
+          updated_at?: string
+        }
+        Update: {
+          display_order?: number
+          id?: string
+          metric_name?: string
+          metric_value?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      membership_availability: {
+        Row: {
+          filled_slots: number
+          id: string
+          tier: string
+          total_slots: number
+          updated_at: string
+          waitlist_count: number
+        }
+        Insert: {
+          filled_slots?: number
+          id?: string
+          tier: string
+          total_slots: number
+          updated_at?: string
+          waitlist_count?: number
+        }
+        Update: {
+          filled_slots?: number
+          id?: string
+          tier?: string
+          total_slots?: number
+          updated_at?: string
+          waitlist_count?: number
         }
         Relationships: []
       }
