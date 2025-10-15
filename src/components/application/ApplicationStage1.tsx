@@ -9,7 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 
 interface ApplicationStage1Props {
-  onComplete: () => void;
+  onComplete: (accessRequestId: string, applicationId: string) => void;
 }
 
 export const ApplicationStage1 = ({ onComplete }: ApplicationStage1Props) => {
@@ -39,23 +39,41 @@ export const ApplicationStage1 = ({ onComplete }: ApplicationStage1Props) => {
         return;
       }
 
-      const { error } = await supabase.from("access_requests").insert({
-        name: formData.name,
-        email: formData.email,
-        portfolio_size: formData.portfolioSize,
-        expertise: formData.expertise,
-        tier: formData.tier,
-        message: formData.message,
-      });
+      // Create access request
+      const { data: accessRequest, error: accessError } = await supabase
+        .from("access_requests")
+        .insert({
+          name: formData.name,
+          email: formData.email,
+          expertise: formData.expertise,
+          tier: formData.tier,
+          message: formData.message,
+        })
+        .select()
+        .single();
 
-      if (error) throw error;
+      if (accessError) throw accessError;
+
+      // Create application stages record
+      const { data: appStages, error: appError } = await supabase
+        .from("application_stages")
+        .insert({
+          user_id: user.id,
+          access_request_id: accessRequest.id,
+          current_stage: 1,
+          stage_1_completed: true,
+        })
+        .select()
+        .single();
+
+      if (appError) throw appError;
 
       toast({
         title: "Stage 1 Complete",
         description: "Your basic information has been saved.",
       });
 
-      onComplete();
+      onComplete(accessRequest.id, appStages.id);
     } catch (error: any) {
       toast({
         title: "Error",

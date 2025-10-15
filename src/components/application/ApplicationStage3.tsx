@@ -7,11 +7,12 @@ import { Video, Upload, PlayCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 interface ApplicationStage3Props {
+  applicationId: string;
   onComplete: () => void;
   onBack: () => void;
 }
 
-export const ApplicationStage3 = ({ onComplete, onBack }: ApplicationStage3Props) => {
+export const ApplicationStage3 = ({ applicationId, onComplete, onBack }: ApplicationStage3Props) => {
   const { toast } = useToast();
   const [uploading, setUploading] = useState(false);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
@@ -66,7 +67,7 @@ export const ApplicationStage3 = ({ onComplete, onBack }: ApplicationStage3Props
     }
   };
 
-  const handleContinue = () => {
+  const handleContinue = async () => {
     if (!videoUrl) {
       toast({
         title: "Video Required",
@@ -76,12 +77,32 @@ export const ApplicationStage3 = ({ onComplete, onBack }: ApplicationStage3Props
       return;
     }
 
-    toast({
-      title: "Stage 3 Complete",
-      description: "Your video introduction has been saved.",
-    });
+    try {
+      // Save video URL to application_stages
+      const { error } = await supabase
+        .from("application_stages")
+        .update({
+          video_intro_url: videoUrl,
+          stage_3_completed: true,
+          current_stage: 4,
+        })
+        .eq("id", applicationId);
 
-    onComplete();
+      if (error) throw error;
+
+      toast({
+        title: "Stage 3 Complete",
+        description: "Your video introduction has been saved.",
+      });
+
+      onComplete();
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
   };
 
   return (

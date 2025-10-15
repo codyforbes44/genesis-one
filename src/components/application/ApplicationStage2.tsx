@@ -9,11 +9,12 @@ import { Upload, FileText, CheckCircle2, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 interface ApplicationStage2Props {
+  applicationId: string;
   onComplete: () => void;
   onBack: () => void;
 }
 
-export const ApplicationStage2 = ({ onComplete, onBack }: ApplicationStage2Props) => {
+export const ApplicationStage2 = ({ applicationId, onComplete, onBack }: ApplicationStage2Props) => {
   const { toast } = useToast();
   const [uploading, setUploading] = useState(false);
   const [uploadedFiles, setUploadedFiles] = useState<{ name: string; url: string }[]>([]);
@@ -68,7 +69,7 @@ export const ApplicationStage2 = ({ onComplete, onBack }: ApplicationStage2Props
     setUploadedFiles(uploadedFiles.filter((_, i) => i !== index));
   };
 
-  const handleContinue = () => {
+  const handleContinue = async () => {
     if (uploadedFiles.length === 0) {
       toast({
         title: "Documents Required",
@@ -78,12 +79,32 @@ export const ApplicationStage2 = ({ onComplete, onBack }: ApplicationStage2Props
       return;
     }
 
-    toast({
-      title: "Stage 2 Complete",
-      description: "Your portfolio documents have been saved.",
-    });
+    try {
+      // Save uploaded files to application_stages
+      const { error } = await supabase
+        .from("application_stages")
+        .update({
+          portfolio_documents: uploadedFiles,
+          stage_2_completed: true,
+          current_stage: 3,
+        })
+        .eq("id", applicationId);
 
-    onComplete();
+      if (error) throw error;
+
+      toast({
+        title: "Stage 2 Complete",
+        description: "Your portfolio documents have been saved.",
+      });
+
+      onComplete();
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
   };
 
   return (

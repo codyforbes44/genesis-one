@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -8,10 +8,50 @@ import { ApplicationStage1 } from "./ApplicationStage1";
 import { ApplicationStage2 } from "./ApplicationStage2";
 import { ApplicationStage3 } from "./ApplicationStage3";
 import { ApplicationStage4 } from "./ApplicationStage4";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 
 export const MultiStepApplication = () => {
+  const { toast } = useToast();
   const [currentStage, setCurrentStage] = useState(1);
   const [completedStages, setCompletedStages] = useState<number[]>([]);
+  const [applicationId, setApplicationId] = useState<string | null>(null);
+  const [accessRequestId, setAccessRequestId] = useState<string | null>(null);
+
+  useEffect(() => {
+    loadOrCreateApplication();
+  }, []);
+
+  const loadOrCreateApplication = async () => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      // Check for existing application
+      const { data: existingApp } = await supabase
+        .from("application_stages")
+        .select("*")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .single();
+
+      if (existingApp) {
+        setApplicationId(existingApp.id);
+        setAccessRequestId(existingApp.access_request_id);
+        setCurrentStage(existingApp.current_stage);
+        
+        const completed = [];
+        if (existingApp.stage_1_completed) completed.push(1);
+        if (existingApp.stage_2_completed) completed.push(2);
+        if (existingApp.stage_3_completed) completed.push(3);
+        if (existingApp.stage_4_completed) completed.push(4);
+        setCompletedStages(completed);
+      }
+    } catch (error) {
+      console.error("Error loading application:", error);
+    }
+  };
 
   const stages = [
     { number: 1, title: "Basic Information", description: "Tell us about yourself" },
@@ -95,23 +135,30 @@ export const MultiStepApplication = () => {
       <div>
         {currentStage === 1 && (
           <ApplicationStage1 
-            onComplete={() => handleStageComplete(1)} 
+            onComplete={(reqId, appId) => {
+              setAccessRequestId(reqId);
+              setApplicationId(appId);
+              handleStageComplete(1);
+            }}
           />
         )}
-        {currentStage === 2 && (
+        {currentStage === 2 && applicationId && (
           <ApplicationStage2 
+            applicationId={applicationId}
             onComplete={() => handleStageComplete(2)}
             onBack={handleBack}
           />
         )}
-        {currentStage === 3 && (
+        {currentStage === 3 && applicationId && (
           <ApplicationStage3 
+            applicationId={applicationId}
             onComplete={() => handleStageComplete(3)}
             onBack={handleBack}
           />
         )}
-        {currentStage === 4 && (
+        {currentStage === 4 && applicationId && (
           <ApplicationStage4 
+            applicationId={applicationId}
             onComplete={() => handleStageComplete(4)}
             onBack={handleBack}
           />

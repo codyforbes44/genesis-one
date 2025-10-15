@@ -2,13 +2,17 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle2, Clock, Users, FileCheck } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 
 interface ApplicationStage4Props {
+  applicationId: string;
   onComplete: () => void;
   onBack: () => void;
 }
 
-export const ApplicationStage4 = ({ onComplete, onBack }: ApplicationStage4Props) => {
+export const ApplicationStage4 = ({ applicationId, onComplete, onBack }: ApplicationStage4Props) => {
+  const { toast } = useToast();
   const reviewTimeline = [
     {
       stage: "Application Submitted",
@@ -42,8 +46,38 @@ export const ApplicationStage4 = ({ onComplete, onBack }: ApplicationStage4Props
     },
   ];
 
-  const handleSubmit = () => {
-    onComplete();
+  const handleSubmit = async () => {
+    try {
+      // Calculate estimated review date (7 days from now)
+      const estimatedDate = new Date();
+      estimatedDate.setDate(estimatedDate.getDate() + 7);
+
+      // Update application stages - mark as complete
+      const { error } = await supabase
+        .from("application_stages")
+        .update({
+          stage_4_completed: true,
+          payment_status: "pending", // Will be updated when payment integration is complete
+          estimated_review_date: estimatedDate.toISOString(),
+          committee_review_status: "pending",
+        })
+        .eq("id", applicationId);
+
+      if (error) throw error;
+
+      toast({
+        title: "Application Submitted!",
+        description: "Your application has been submitted for review. You'll receive updates via email.",
+      });
+
+      onComplete();
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
   };
 
   return (
