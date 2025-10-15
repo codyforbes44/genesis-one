@@ -13,7 +13,14 @@ import {
   FileText,
   Layers,
   Home,
-  MessageSquare
+  MessageSquare,
+  Rocket,
+  ArrowRightLeft,
+  Bot,
+  TrendingUp,
+  Wallet,
+  Gift,
+  Compass
 } from "lucide-react";
 
 export const Header = () => {
@@ -64,6 +71,13 @@ export const Header = () => {
     { path: "/membership", label: "Membership", icon: Users },
     { path: "/network", label: "Network", icon: Layers },
     { path: "/grok", label: "SuperGrok", icon: Sparkles },
+    { path: "/launchpad", label: "Launchpad", icon: Rocket },
+    { path: "/swap", label: "Swap", icon: ArrowRightLeft },
+    { path: "/trade", label: "Trade", icon: Bot },
+    { path: "/analyze", label: "Analyze", icon: TrendingUp },
+    { path: "/wallet", label: "Wallet", icon: Wallet },
+    { path: "/rewards", label: "Rewards", icon: Gift },
+    { path: "/discover", label: "Discover", icon: Compass },
   ];
 
   const isActive = (path: string) => location.pathname === path;
