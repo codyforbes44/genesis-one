@@ -25,6 +25,13 @@ import {
   LineChart
 } from "lucide-react";
 
+interface NavItem {
+  path: string;
+  label: string;
+  icon: any;
+  authRequired?: boolean;
+}
+
 export const Header = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -69,19 +76,22 @@ export const Header = () => {
 
   const navItems = [
     { path: "/", label: "Home", icon: Home },
-    { path: "/manifesto", label: "Manifesto", icon: FileText },
-    { path: "/membership", label: "Membership", icon: Users },
-    { path: "/network", label: "Network", icon: Layers },
-    { path: "/grok", label: "SuperGrok", icon: Sparkles },
-    { path: "/launchpad", label: "Launchpad", icon: Rocket },
+    { path: "/comparison", label: "Why Us?", icon: TrendingUp },
+    { path: "/apply", label: "Apply", icon: FileText },
+    { path: "/community", label: "Community", icon: Users },
+    { path: "/referrals", label: "Referrals", icon: Gift, authRequired: true },
+    { path: "/membership", label: "Membership", icon: Layers },
+    { path: "/rewards", label: "Rewards", icon: Gift, authRequired: true },
+    { path: "/wallet", label: "Wallet", icon: Wallet, authRequired: true },
+    { path: "/trade", label: "Trade", icon: Bot, authRequired: true },
+    { path: "/launchpad", label: "Launchpad", icon: Rocket, authRequired: true },
     { path: "/swap", label: "Swap", icon: ArrowRightLeft },
-    { path: "/trade", label: "Trade", icon: Bot },
-    { path: "/analyze", label: "Analyze", icon: TrendingUp },
-    { path: "/wallet", label: "Wallet", icon: Wallet },
-    { path: "/rewards", label: "Rewards", icon: Gift },
-    { path: "/discover", label: "Discover", icon: Compass },
+    { path: "/analyze", label: "Analyze", icon: LineChart },
     { path: "/library", label: "Library", icon: BookOpen },
-    { path: "/insights", label: "Insights", icon: LineChart },
+    { path: "/discover", label: "Discover", icon: Compass },
+    { path: "/grok", label: "SuperGrok", icon: Sparkles },
+    { path: "/network", label: "Network", icon: MessageSquare },
+    { path: "/insights", label: "Insights", icon: TrendingUp },
   ];
 
   const isActive = (path: string) => location.pathname === path;
@@ -104,21 +114,33 @@ export const Header = () => {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-1">
-            {navItems.map((item) => (
-              <Link
-                key={item.path}
-                to={item.path}
-                className={`px-4 py-2 rounded-lg font-medium transition-all duration-200 flex items-center gap-2 ${
-                  isActive(item.path)
-                    ? "bg-primary/10 text-primary"
-                    : "text-muted-foreground hover:text-foreground hover:bg-primary/5"
-                }`}
-              >
-                <item.icon className="w-4 h-4" />
-                {item.label}
-              </Link>
-            ))}
+          <nav className="hidden md:flex items-center gap-1 overflow-x-auto max-w-3xl">
+            {navItems.map((item) => {
+              const isDisabled = item.authRequired && !user;
+              return (
+                <Link
+                  key={item.path}
+                  to={isDisabled ? "#" : item.path}
+                  onClick={(e) => {
+                    if (isDisabled) {
+                      e.preventDefault();
+                      navigate("/auth");
+                    }
+                  }}
+                  className={`px-3 py-2 rounded-lg font-medium transition-all duration-200 flex items-center gap-2 whitespace-nowrap ${
+                    isActive(item.path)
+                      ? "bg-primary/10 text-primary"
+                      : isDisabled
+                      ? "text-muted-foreground/50 hover:text-muted-foreground cursor-pointer"
+                      : "text-muted-foreground hover:text-foreground hover:bg-primary/5"
+                  }`}
+                  title={isDisabled ? "Sign in required" : ""}
+                >
+                  <item.icon className="w-4 h-4" />
+                  {item.label}
+                </Link>
+              );
+            })}
           </nav>
 
           {/* Desktop Actions */}
@@ -177,21 +199,36 @@ export const Header = () => {
         {mobileMenuOpen && (
           <div className="lg:hidden py-4 border-t border-primary/20 animate-fade-in max-h-[calc(100vh-4rem)] overflow-y-auto">
             <nav className="flex flex-col gap-1 mb-4 max-h-[60vh] overflow-y-auto">
-              {navItems.map((item) => (
-                <Link
-                  key={item.path}
-                  to={item.path}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`px-4 py-2.5 rounded-lg font-medium transition-all flex items-center gap-3 text-sm ${
-                    isActive(item.path)
-                      ? "bg-secondary/10 text-secondary border border-secondary/20"
-                      : "text-muted-foreground hover:text-foreground hover:bg-primary/5"
-                  }`}
-                >
-                  <item.icon className="w-4 h-4 flex-shrink-0" />
-                  <span>{item.label}</span>
-                </Link>
-              ))}
+              {navItems.map((item) => {
+                const isDisabled = item.authRequired && !user;
+                return (
+                  <Link
+                    key={item.path}
+                    to={isDisabled ? "#" : item.path}
+                    onClick={(e) => {
+                      if (isDisabled) {
+                        e.preventDefault();
+                        navigate("/auth");
+                      } else {
+                        setMobileMenuOpen(false);
+                      }
+                    }}
+                    className={`px-4 py-2.5 rounded-lg font-medium transition-all flex items-center gap-3 text-sm ${
+                      isActive(item.path)
+                        ? "bg-secondary/10 text-secondary border border-secondary/20"
+                        : isDisabled
+                        ? "text-muted-foreground/50 hover:text-muted-foreground"
+                        : "text-muted-foreground hover:text-foreground hover:bg-primary/5"
+                    }`}
+                  >
+                    <item.icon className="w-4 h-4 flex-shrink-0" />
+                    <span>{item.label}</span>
+                    {isDisabled && (
+                      <span className="ml-auto text-xs text-muted-foreground/70">Sign in</span>
+                    )}
+                  </Link>
+                );
+              })}
             </nav>
 
             <div className="flex flex-col gap-2 px-4 pt-4 border-t border-primary/20">
