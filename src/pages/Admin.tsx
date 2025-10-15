@@ -5,11 +5,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
-import { Shield, Users, FileText, Activity, LogOut, Home } from "lucide-react";
+import { Shield, Users, FileText, Activity, LogOut, Home, Key } from "lucide-react";
 import { AdminAccessRequests } from "@/components/admin/AdminAccessRequests";
 import { AdminMembers } from "@/components/admin/AdminMembers";
 import { AdminAnalytics } from "@/components/admin/AdminAnalytics";
 import { AdminBlockchain } from "@/components/admin/AdminBlockchain";
+import { AdminAPIKeys } from "@/components/admin/AdminAPIKeys";
 
 const Admin = () => {
   const navigate = useNavigate();
@@ -121,7 +122,7 @@ const Admin = () => {
 
         {/* Main Content */}
         <Tabs defaultValue="requests" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4 bg-card/50 border border-primary/20">
+          <TabsList className="grid w-full grid-cols-5 bg-card/50 border border-primary/20">
             <TabsTrigger value="requests">
               <FileText className="w-4 h-4 mr-2" />
               Requests
@@ -133,6 +134,10 @@ const Admin = () => {
             <TabsTrigger value="blockchain">
               <Shield className="w-4 h-4 mr-2" />
               Blockchain
+            </TabsTrigger>
+            <TabsTrigger value="apikeys">
+              <Key className="w-4 h-4 mr-2" />
+              API Keys
             </TabsTrigger>
             <TabsTrigger value="analytics">
               <Activity className="w-4 h-4 mr-2" />
@@ -150,6 +155,10 @@ const Admin = () => {
 
           <TabsContent value="blockchain">
             <AdminBlockchain />
+          </TabsContent>
+
+          <TabsContent value="apikeys">
+            <AdminAPIKeys />
           </TabsContent>
 
           <TabsContent value="analytics">

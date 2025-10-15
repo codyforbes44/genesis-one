@@ -2,3 +2,6 @@ project_id = "ofoblkygsiqxrwgfhfkv"
 
 [functions.supergrok-chat]
 verify_jwt = false
+
+[functions.blockchain-query]
+verify_jwt = true

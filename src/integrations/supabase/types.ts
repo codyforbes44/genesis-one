@@ -80,6 +80,45 @@ export type Database = {
         }
         Relationships: []
       }
+      api_services: {
+        Row: {
+          created_at: string
+          description: string | null
+          display_name: string
+          id: string
+          is_configured: boolean
+          last_configured_at: string | null
+          last_configured_by: string | null
+          secret_key_name: string
+          service_name: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          display_name: string
+          id?: string
+          is_configured?: boolean
+          last_configured_at?: string | null
+          last_configured_by?: string | null
+          secret_key_name: string
+          service_name: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          display_name?: string
+          id?: string
+          is_configured?: boolean
+          last_configured_at?: string | null
+          last_configured_by?: string | null
+          secret_key_name?: string
+          service_name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       blockchain_verifications: {
         Row: {
           created_at: string
