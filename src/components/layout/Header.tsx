@@ -20,7 +20,8 @@ import {
   TrendingUp,
   Wallet,
   Gift,
-  Compass
+  Compass,
+  BookOpen
 } from "lucide-react";
 
 export const Header = () => {
@@ -78,6 +79,7 @@ export const Header = () => {
     { path: "/wallet", label: "Wallet", icon: Wallet },
     { path: "/rewards", label: "Rewards", icon: Gift },
     { path: "/discover", label: "Discover", icon: Compass },
+    { path: "/library", label: "Library", icon: BookOpen },
   ];
 
   const isActive = (path: string) => location.pathname === path;

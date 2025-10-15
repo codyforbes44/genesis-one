@@ -244,6 +244,48 @@ export type Database = {
         }
         Relationships: []
       }
+      library_documents: {
+        Row: {
+          author: string | null
+          category: string
+          created_at: string
+          description: string | null
+          document_type: string
+          file_url: string | null
+          id: string
+          is_featured: boolean
+          title: string
+          updated_at: string
+          views: number | null
+        }
+        Insert: {
+          author?: string | null
+          category: string
+          created_at?: string
+          description?: string | null
+          document_type: string
+          file_url?: string | null
+          id?: string
+          is_featured?: boolean
+          title: string
+          updated_at?: string
+          views?: number | null
+        }
+        Update: {
+          author?: string | null
+          category?: string
+          created_at?: string
+          description?: string | null
+          document_type?: string
+          file_url?: string | null
+          id?: string
+          is_featured?: boolean
+          title?: string
+          updated_at?: string
+          views?: number | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
