@@ -1,16 +1,17 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Routes, Route } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
-import { Shield, Users, FileText, Activity, LogOut, Home, Key } from "lucide-react";
+import { LogOut, Home } from "lucide-react";
+import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { AdminSidebar } from "@/components/layout/AdminSidebar";
+import { AdminOverview } from "@/pages/admin/AdminOverview";
 import { AdminAccessRequests } from "@/components/admin/AdminAccessRequests";
 import { AdminMembers } from "@/components/admin/AdminMembers";
-import { AdminAnalytics } from "@/components/admin/AdminAnalytics";
 import { AdminBlockchain } from "@/components/admin/AdminBlockchain";
 import { AdminAPIKeys } from "@/components/admin/AdminAPIKeys";
+import { AdminAnalytics } from "@/components/admin/AdminAnalytics";
 
 const Admin = () => {
   const navigate = useNavigate();
@@ -34,7 +35,6 @@ const Admin = () => {
 
       setUser(session.user);
 
-      // Check if user has admin role
       const { data: roles, error } = await supabase
         .from('user_roles')
         .select('role')
@@ -80,93 +80,69 @@ const Admin = () => {
   if (!isAdmin) return null;
 
   return (
-    <div className="min-h-screen bg-background cyber-grid">
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/50 to-background" />
-      
-      <div className="relative z-10 container mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-              <Shield className="w-6 h-6 text-primary" />
+    <SidebarProvider>
+      <div className="min-h-screen w-full flex bg-background cyber-grid">
+        <AdminSidebar />
+        
+        <div className="flex-1 flex flex-col">
+          {/* Header */}
+          <header className="h-16 border-b border-primary/20 bg-card/50 backdrop-blur-sm flex items-center justify-between px-6 sticky top-0 z-40">
+            <div className="flex items-center gap-4">
+              <SidebarTrigger />
+              <div>
+                <h1 className="text-xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+                  Genesis One Command Center
+                </h1>
+                <p className="text-xs text-muted-foreground">
+                  Administrative Control Panel
+                </p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-                Genesis One Command Center
-              </h1>
-              <p className="text-muted-foreground">
-                Administrative Control Panel - Satoshi Level Access
-              </p>
-            </div>
-          </div>
 
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              onClick={() => navigate("/")}
-              className="border-primary/30"
-            >
-              <Home className="w-4 h-4 mr-2" />
-              Portal
-            </Button>
-            <Button
-              variant="outline"
-              onClick={handleSignOut}
-              className="border-destructive/30 text-destructive hover:bg-destructive/10"
-            >
-              <LogOut className="w-4 h-4 mr-2" />
-              Sign Out
-            </Button>
-          </div>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                onClick={() => navigate("/")}
+                className="border-primary/30"
+              >
+                <Home className="w-4 h-4 mr-2" />
+                Portal
+              </Button>
+              <Button
+                variant="outline"
+                onClick={handleSignOut}
+                className="border-destructive/30 text-destructive hover:bg-destructive/10"
+              >
+                <LogOut className="w-4 h-4 mr-2" />
+                Sign Out
+              </Button>
+            </div>
+          </header>
+
+          {/* Main Content */}
+          <main className="flex-1 p-6 overflow-auto">
+            <Routes>
+              <Route index element={<AdminOverview />} />
+              <Route path="requests" element={<AdminAccessRequests />} />
+              <Route path="members" element={<AdminMembers />} />
+              <Route path="blockchain" element={<AdminBlockchain />} />
+              <Route path="api-keys" element={<AdminAPIKeys />} />
+              <Route path="analytics" element={<AdminAnalytics />} />
+              <Route path="network" element={
+                <div className="text-center py-12">
+                  <p className="text-muted-foreground">Network monitoring coming soon...</p>
+                </div>
+              } />
+              <Route path="settings" element={
+                <div className="text-center py-12">
+                  <p className="text-muted-foreground">Settings panel coming soon...</p>
+                </div>
+              } />
+            </Routes>
+          </main>
         </div>
-
-        {/* Main Content */}
-        <Tabs defaultValue="requests" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5 bg-card/50 border border-primary/20">
-            <TabsTrigger value="requests">
-              <FileText className="w-4 h-4 mr-2" />
-              Requests
-            </TabsTrigger>
-            <TabsTrigger value="members">
-              <Users className="w-4 h-4 mr-2" />
-              Members
-            </TabsTrigger>
-            <TabsTrigger value="blockchain">
-              <Shield className="w-4 h-4 mr-2" />
-              Blockchain
-            </TabsTrigger>
-            <TabsTrigger value="apikeys">
-              <Key className="w-4 h-4 mr-2" />
-              API Keys
-            </TabsTrigger>
-            <TabsTrigger value="analytics">
-              <Activity className="w-4 h-4 mr-2" />
-              Analytics
-            </TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="requests">
-            <AdminAccessRequests />
-          </TabsContent>
-
-          <TabsContent value="members">
-            <AdminMembers />
-          </TabsContent>
-
-          <TabsContent value="blockchain">
-            <AdminBlockchain />
-          </TabsContent>
-
-          <TabsContent value="apikeys">
-            <AdminAPIKeys />
-          </TabsContent>
-
-          <TabsContent value="analytics">
-            <AdminAnalytics />
-          </TabsContent>
-        </Tabs>
       </div>
-    </div>
+    </SidebarProvider>
   );
 };
 
