@@ -21,7 +21,8 @@ import {
   Wallet,
   Gift,
   Compass,
-  BookOpen
+  BookOpen,
+  LineChart
 } from "lucide-react";
 
 export const Header = () => {
@@ -80,6 +81,7 @@ export const Header = () => {
     { path: "/rewards", label: "Rewards", icon: Gift },
     { path: "/discover", label: "Discover", icon: Compass },
     { path: "/library", label: "Library", icon: BookOpen },
+    { path: "/insights", label: "Insights", icon: LineChart },
   ];
 
   const isActive = (path: string) => location.pathname === path;

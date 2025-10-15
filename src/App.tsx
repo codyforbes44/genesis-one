@@ -18,6 +18,7 @@ import Wallet from "./pages/Wallet";
 import Rewards from "./pages/Rewards";
 import Discover from "./pages/Discover";
 import Library from "./pages/Library";
+import Insights from "./pages/Insights";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -42,6 +43,7 @@ const App = () => (
           <Route path="/rewards" element={<Rewards />} />
           <Route path="/discover" element={<Discover />} />
           <Route path="/library" element={<Library />} />
+          <Route path="/insights" element={<Insights />} />
           <Route path="/auth" element={<Auth />} />
           <Route path="/admin/*" element={<Admin />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
