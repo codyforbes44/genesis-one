@@ -28,7 +28,7 @@ export const HeroSection = () => {
           <div className="space-y-3 md:space-y-4">
             <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl font-bold tracking-tight leading-none">
               <span className="bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">
-                GENESIS ONE
+                רֵאשִׁית אֶחָד
               </span>
             </h1>
             <p className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-light text-primary/90 px-4">

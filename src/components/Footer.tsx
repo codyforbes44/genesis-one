@@ -11,7 +11,7 @@ export const Footer = () => {
             <Link to="/">
               <h3 className="text-xl md:text-2xl font-bold hover:opacity-80 transition-opacity">
                 <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-                  GENESIS ONE
+                  רֵאשִׁית אֶחָד
                 </span>
               </h3>
             </Link>
@@ -134,7 +134,7 @@ export const Footer = () => {
         {/* Bottom Bar */}
         <div className="pt-6 md:pt-8 border-t border-primary/20 flex flex-col sm:flex-row justify-between items-center gap-3 md:gap-4">
           <p className="text-xs md:text-sm text-muted-foreground text-center sm:text-left">
-            © 2009-{new Date().getFullYear()} Genesis One LLC. All rights reserved.
+            © 2009-{new Date().getFullYear()} רֵאשִׁית אֶחָד LLC. All rights reserved.
           </p>
           <div className="flex items-center gap-2 text-xs md:text-sm text-muted-foreground">
             <Shield className="w-4 h-4 text-secondary flex-shrink-0" />

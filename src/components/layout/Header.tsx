@@ -97,7 +97,7 @@ export const Header = () => {
             </div>
             <div className="hidden sm:block">
               <span className="text-base sm:text-xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-                GENESIS ONE
+                רֵאשִׁית אֶחָד
               </span>
               <p className="text-xs text-muted-foreground">Satoshi's Society</p>
             </div>
