@@ -119,6 +119,74 @@ export type Database = {
         }
         Relationships: []
       }
+      application_stages: {
+        Row: {
+          access_request_id: string | null
+          committee_notes: string | null
+          committee_review_status: string | null
+          created_at: string
+          current_stage: number
+          estimated_review_date: string | null
+          id: string
+          payment_intent_id: string | null
+          payment_status: string | null
+          portfolio_documents: Json | null
+          stage_1_completed: boolean
+          stage_2_completed: boolean
+          stage_3_completed: boolean
+          stage_4_completed: boolean
+          updated_at: string
+          user_id: string
+          video_intro_url: string | null
+        }
+        Insert: {
+          access_request_id?: string | null
+          committee_notes?: string | null
+          committee_review_status?: string | null
+          created_at?: string
+          current_stage?: number
+          estimated_review_date?: string | null
+          id?: string
+          payment_intent_id?: string | null
+          payment_status?: string | null
+          portfolio_documents?: Json | null
+          stage_1_completed?: boolean
+          stage_2_completed?: boolean
+          stage_3_completed?: boolean
+          stage_4_completed?: boolean
+          updated_at?: string
+          user_id: string
+          video_intro_url?: string | null
+        }
+        Update: {
+          access_request_id?: string | null
+          committee_notes?: string | null
+          committee_review_status?: string | null
+          created_at?: string
+          current_stage?: number
+          estimated_review_date?: string | null
+          id?: string
+          payment_intent_id?: string | null
+          payment_status?: string | null
+          portfolio_documents?: Json | null
+          stage_1_completed?: boolean
+          stage_2_completed?: boolean
+          stage_3_completed?: boolean
+          stage_4_completed?: boolean
+          updated_at?: string
+          user_id?: string
+          video_intro_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "application_stages_access_request_id_fkey"
+            columns: ["access_request_id"]
+            isOneToOne: false
+            referencedRelation: "access_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       blockchain_verifications: {
         Row: {
           created_at: string
@@ -406,6 +474,36 @@ export type Database = {
         }
         Relationships: []
       }
+      newsletter_subscribers: {
+        Row: {
+          email: string
+          id: string
+          interests: Json | null
+          is_active: boolean
+          name: string | null
+          referral_source: string | null
+          subscribed_at: string
+        }
+        Insert: {
+          email: string
+          id?: string
+          interests?: Json | null
+          is_active?: boolean
+          name?: string | null
+          referral_source?: string | null
+          subscribed_at?: string
+        }
+        Update: {
+          email?: string
+          id?: string
+          interests?: Json | null
+          is_active?: boolean
+          name?: string | null
+          referral_source?: string | null
+          subscribed_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -466,6 +564,30 @@ export type Database = {
           referrer_id?: string
           reward_amount?: number | null
           status?: string
+        }
+        Relationships: []
+      }
+      sample_downloads: {
+        Row: {
+          downloaded_at: string
+          email: string
+          id: string
+          ip_address: string | null
+          report_type: string
+        }
+        Insert: {
+          downloaded_at?: string
+          email: string
+          id?: string
+          ip_address?: string | null
+          report_type: string
+        }
+        Update: {
+          downloaded_at?: string
+          email?: string
+          id?: string
+          ip_address?: string | null
+          report_type?: string
         }
         Relationships: []
       }

@@ -64,7 +64,7 @@ export const Footer = () => {
                 </Link>
               </li>
               <li>
-                <Link to="/request-access" className="text-sm text-muted-foreground hover:text-secondary transition-colors duration-200">
+                <Link to="/apply" className="text-sm text-muted-foreground hover:text-secondary transition-colors duration-200">
                   Apply Now
                 </Link>
               </li>
@@ -76,6 +76,11 @@ export const Footer = () => {
               <li>
                 <Link to="/comparison" className="text-sm text-muted-foreground hover:text-secondary transition-colors duration-200">
                   Why Us?
+                </Link>
+              </li>
+              <li>
+                <Link to="/community" className="text-sm text-muted-foreground hover:text-secondary transition-colors duration-200">
+                  Community Preview
                 </Link>
               </li>
             </ul>

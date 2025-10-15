@@ -28,6 +28,8 @@ import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsOfService from "./pages/TermsOfService";
 import CodeOfConduct from "./pages/CodeOfConduct";
 import Comparison from "./pages/Comparison";
+import Apply from "./pages/Apply";
+import Community from "./pages/Community";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -62,6 +64,8 @@ const App = () => (
           <Route path="/terms" element={<TermsOfService />} />
           <Route path="/code-of-conduct" element={<CodeOfConduct />} />
           <Route path="/comparison" element={<Comparison />} />
+          <Route path="/apply" element={<Apply />} />
+          <Route path="/community" element={<Community />} />
           <Route path="/auth" element={<Auth />} />
           <Route path="/admin/*" element={<Admin />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
