@@ -144,12 +144,12 @@ export const AdminBlockchain = () => {
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-secondary">
             <Shield className="w-5 h-5" />
-            Satoshi-Level Controls
+            Founder-Level Controls
           </CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-sm text-muted-foreground mb-4">
-            Only accessible to verified Satoshi-level administrators with cryptographic proof.
+            Only accessible to verified founder-level administrators with cryptographic proof.
           </p>
           <div className="space-y-2">
             <div className="p-3 rounded-lg bg-background/50 border border-primary/10">

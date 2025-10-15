@@ -99,7 +99,7 @@ export const Header = () => {
               <span className="text-base sm:text-xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
                 רֵאשִׁית אֶחָד
               </span>
-              <p className="text-xs text-muted-foreground">Satoshi's Society</p>
+              <p className="text-xs text-muted-foreground">The First Society</p>
             </div>
           </Link>
 

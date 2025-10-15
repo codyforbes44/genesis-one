@@ -54,7 +54,7 @@ const Grok = () => {
                   </div>
                   <h3 className="font-semibold mb-2">X Integration</h3>
                   <p className="text-sm text-muted-foreground">
-                    Powered by Satoshi Premium+ verified organization
+                    Powered by Genesis Premium+ verified organization
                   </p>
                 </div>
               </CardContent>
@@ -96,7 +96,7 @@ const Grok = () => {
                     <span className="text-primary">•</span> Analyze market trends and token metrics
                   </p>
                   <p className="text-sm text-muted-foreground">
-                    <span className="text-primary">•</span> Discuss Satoshi's vision and Bitcoin philosophy
+                    <span className="text-primary">•</span> Discuss the founder's vision and Bitcoin philosophy
                   </p>
                   <p className="text-sm text-muted-foreground">
                     <span className="text-primary">•</span> Provide DeFi protocol insights

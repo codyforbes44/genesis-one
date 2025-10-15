@@ -127,7 +127,7 @@ export const SuperGrokChat = () => {
               SuperGrok AI
             </div>
             <div className="text-xs text-muted-foreground font-normal">
-              Powered by Satoshi Premium+ | Integrated with 𝕏
+              Powered by Genesis Premium+ | Integrated with 𝕏
             </div>
           </div>
         </CardTitle>

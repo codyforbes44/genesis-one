@@ -146,8 +146,8 @@ const Network = () => {
             </CardHeader>
             <CardContent className="space-y-4 text-muted-foreground">
               <p>
-                Genesis One operates as a decentralized network of cryptographic pioneers,
-                united by Satoshi's vision of financial sovereignty and technological freedom.
+                רֵאשִׁית אֶחָד operates as a decentralized network of cryptographic pioneers,
+                united by the founder's vision of financial sovereignty and technological freedom.
               </p>
               <p>
                 Our network spans the globe, connecting innovators, developers, and visionaries
