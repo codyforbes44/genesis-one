@@ -12,6 +12,8 @@ import { DealTicker } from "@/components/DealTicker";
 import { SecuritySection } from "@/components/SecuritySection";
 import { ComplianceBadges } from "@/components/ComplianceBadges";
 import { ROICalculator } from "@/components/ROICalculator";
+import { UpcomingDeals } from "@/components/dashboard/UpcomingDeals";
+import { GeographicHeatmap } from "@/components/dashboard/GeographicHeatmap";
 
 const Home = () => {
   return (
@@ -25,8 +27,10 @@ const Home = () => {
         <ManifestoSection />
         <MembershipTiers />
         <ROICalculator />
+        <UpcomingDeals />
         <SecuritySection />
         <TestimonialsSection />
+        <GeographicHeatmap />
         <NetworkStatus />
         <ComplianceBadges />
         <div id="access-form" className="py-20">

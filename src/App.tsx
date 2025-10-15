@@ -30,6 +30,7 @@ import CodeOfConduct from "./pages/CodeOfConduct";
 import Comparison from "./pages/Comparison";
 import Apply from "./pages/Apply";
 import Community from "./pages/Community";
+import Referrals from "./pages/Referrals";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -66,6 +67,7 @@ const App = () => (
           <Route path="/comparison" element={<Comparison />} />
           <Route path="/apply" element={<Apply />} />
           <Route path="/community" element={<Community />} />
+          <Route path="/referrals" element={<Referrals />} />
           <Route path="/auth" element={<Auth />} />
           <Route path="/admin/*" element={<Admin />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

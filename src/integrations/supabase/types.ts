@@ -447,6 +447,42 @@ export type Database = {
         }
         Relationships: []
       }
+      member_locations: {
+        Row: {
+          city: string | null
+          country: string
+          created_at: string
+          id: string
+          is_public: boolean
+          latitude: number | null
+          longitude: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          city?: string | null
+          country: string
+          created_at?: string
+          id?: string
+          is_public?: boolean
+          latitude?: number | null
+          longitude?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          city?: string | null
+          country?: string
+          created_at?: string
+          id?: string
+          is_public?: boolean
+          latitude?: number | null
+          longitude?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       membership_availability: {
         Row: {
           filled_slots: number
@@ -747,6 +783,54 @@ export type Database = {
           total_trades?: number | null
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      upcoming_deals: {
+        Row: {
+          category: string
+          created_at: string
+          deal_name: string
+          description: string | null
+          expected_close_date: string | null
+          highlights: Json | null
+          id: string
+          is_active: boolean
+          is_featured: boolean
+          min_investment: number | null
+          stage: string
+          target_raise: number | null
+          updated_at: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          deal_name: string
+          description?: string | null
+          expected_close_date?: string | null
+          highlights?: Json | null
+          id?: string
+          is_active?: boolean
+          is_featured?: boolean
+          min_investment?: number | null
+          stage: string
+          target_raise?: number | null
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          deal_name?: string
+          description?: string | null
+          expected_close_date?: string | null
+          highlights?: Json | null
+          id?: string
+          is_active?: boolean
+          is_featured?: boolean
+          min_investment?: number | null
+          stage?: string
+          target_raise?: number | null
+          updated_at?: string
         }
         Relationships: []
       }
