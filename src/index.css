@@ -169,4 +169,9 @@ All colors MUST be HSL.
     animation: scanline 4s linear infinite;
     pointer-events: none;
   }
+
+  /* Safe area for iOS devices with notch/home indicator */
+  .safe-area-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
 }

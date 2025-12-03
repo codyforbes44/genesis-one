@@ -2,6 +2,7 @@ import { ReactNode } from "react";
 import { Header } from "./Header";
 import { Footer } from "@/components/Footer";
 import { ParticleField } from "@/components/ParticleField";
+import MobileBottomNav from "./MobileBottomNav";
 
 interface MainLayoutProps {
   children: ReactNode;
@@ -18,10 +19,13 @@ export const MainLayout = ({
     <div className={`relative min-h-screen bg-background text-foreground ${className}`}>
       {showParticles && <ParticleField />}
       <Header />
-      <main className="pt-16">
+      <main className="pt-16 pb-20 lg:pb-0">
         {children}
       </main>
-      <Footer />
+      <div className="pb-20 lg:pb-0">
+        <Footer />
+      </div>
+      <MobileBottomNav />
     </div>
   );
 };
