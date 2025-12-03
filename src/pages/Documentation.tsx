@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/Footer";
+import { MainLayout } from "@/components/layout/MainLayout";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -118,9 +117,8 @@ const Documentation = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,hsl(220_85%_65%/0.08),transparent_50%)]" />
-      <Header />
+    <MainLayout>
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,hsl(var(--accent)/0.08),transparent_50%)]" />
       
       <main className="container mx-auto px-4 py-8 relative z-10">
         <div className="max-w-7xl mx-auto">
@@ -215,9 +213,7 @@ const Documentation = () => {
           </Card>
         </div>
       </main>
-
-      <Footer />
-    </div>
+    </MainLayout>
   );
 };
 

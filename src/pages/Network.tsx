@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/Footer";
-import { ParticleField } from "@/components/ParticleField";
+import { MainLayout } from "@/components/layout/MainLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
 import { Users, Globe, Shield, Zap, TrendingUp, Activity } from "lucide-react";
@@ -87,11 +85,8 @@ const Network = () => {
   ];
 
   return (
-    <div className="relative min-h-screen bg-background text-foreground">
-      <ParticleField />
-      <Header />
-      
-      <div className="pt-32 pb-16">
+    <MainLayout showParticles>
+      <div className="pt-16 pb-16">
         <div className="container mx-auto px-4">
           {/* Header */}
           <div className="text-center mb-16 animate-fade-in">
@@ -171,9 +166,7 @@ const Network = () => {
           </Card>
         </div>
       </div>
-
-      <Footer />
-    </div>
+    </MainLayout>
   );
 };
 
