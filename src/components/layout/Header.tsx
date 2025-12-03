@@ -3,34 +3,41 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { WalletConnect } from "@/components/WalletConnect";
+import {
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+} from "@/components/ui/navigation-menu";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { 
   LogIn, 
   Shield, 
   Menu, 
-  X, 
   Sparkles,
-  Users,
-  FileText,
-  Layers,
-  Home,
-  MessageSquare,
-  Rocket,
-  ArrowRightLeft,
-  Bot,
-  TrendingUp,
-  Wallet,
-  Gift,
-  Compass,
-  BookOpen,
-  LineChart
+  ChevronRight,
 } from "lucide-react";
-
-interface NavItem {
-  path: string;
-  label: string;
-  icon: any;
-  authRequired?: boolean;
-}
+import { cn } from "@/lib/utils";
+import {
+  primaryNavItems,
+  toolsNavItems,
+  resourcesNavItems,
+  mobileNavCategories,
+} from "@/config/navigation";
 
 export const Header = () => {
   const navigate = useNavigate();
@@ -74,27 +81,6 @@ export const Header = () => {
     navigate("/");
   };
 
-  const navItems = [
-    { path: "/", label: "Home", icon: Home },
-    { path: "/dashboard", label: "Dashboard", icon: Layers, authRequired: true },
-    { path: "/comparison", label: "Why Us?", icon: TrendingUp },
-    { path: "/apply", label: "Apply", icon: FileText },
-    { path: "/community", label: "Community", icon: Users },
-    { path: "/referrals", label: "Referrals", icon: Gift, authRequired: true },
-    { path: "/membership", label: "Membership", icon: Layers },
-    { path: "/rewards", label: "Rewards", icon: Gift, authRequired: true },
-    { path: "/wallet", label: "Wallet", icon: Wallet, authRequired: true },
-    { path: "/trade", label: "Trade", icon: Bot, authRequired: true },
-    { path: "/launchpad", label: "Launchpad", icon: Rocket, authRequired: true },
-    { path: "/swap", label: "Swap", icon: ArrowRightLeft },
-    { path: "/analyze", label: "Analyze", icon: LineChart },
-    { path: "/library", label: "Library", icon: BookOpen },
-    { path: "/discover", label: "Discover", icon: Compass },
-    { path: "/grok", label: "SuperGrok", icon: Sparkles },
-    { path: "/network", label: "Network", icon: MessageSquare },
-    { path: "/insights", label: "Insights", icon: TrendingUp },
-  ];
-
   const isActive = (path: string) => location.pathname === path;
 
   return (
@@ -115,34 +101,127 @@ export const Header = () => {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-1 overflow-x-auto max-w-3xl">
-            {navItems.map((item) => {
-              const isDisabled = item.authRequired && !user;
-              return (
+          <NavigationMenu className="hidden lg:flex">
+            <NavigationMenuList className="gap-1">
+              {/* Primary Nav Items */}
+              {primaryNavItems.map((item) => (
+                <NavigationMenuItem key={item.path}>
+                  <Link
+                    to={item.path}
+                    className={cn(
+                      "px-3 py-2 rounded-lg font-medium transition-all duration-200 flex items-center gap-2 text-sm",
+                      isActive(item.path)
+                        ? "bg-primary/10 text-primary"
+                        : "text-muted-foreground hover:text-foreground hover:bg-primary/5"
+                    )}
+                  >
+                    <item.icon className="w-4 h-4" />
+                    {item.label}
+                  </Link>
+                </NavigationMenuItem>
+              ))}
+
+              {/* Tools Dropdown */}
+              <NavigationMenuItem>
+                <NavigationMenuTrigger className="bg-transparent text-muted-foreground hover:text-foreground hover:bg-primary/5">
+                  Tools
+                </NavigationMenuTrigger>
+                <NavigationMenuContent>
+                  <ul className="grid w-[300px] gap-1 p-2">
+                    {toolsNavItems.map((item) => (
+                      <li key={item.path}>
+                        <NavigationMenuLink asChild>
+                          <Link
+                            to={item.path}
+                            className={cn(
+                              "flex items-center gap-3 rounded-lg p-3 transition-all hover:bg-primary/5",
+                              isActive(item.path) && "bg-primary/10"
+                            )}
+                          >
+                            <item.icon className="w-5 h-5 text-primary" />
+                            <div>
+                              <div className="font-medium text-sm">{item.label}</div>
+                              {item.description && (
+                                <p className="text-xs text-muted-foreground">
+                                  {item.description}
+                                </p>
+                              )}
+                            </div>
+                          </Link>
+                        </NavigationMenuLink>
+                      </li>
+                    ))}
+                  </ul>
+                </NavigationMenuContent>
+              </NavigationMenuItem>
+
+              {/* Resources Dropdown */}
+              <NavigationMenuItem>
+                <NavigationMenuTrigger className="bg-transparent text-muted-foreground hover:text-foreground hover:bg-primary/5">
+                  Resources
+                </NavigationMenuTrigger>
+                <NavigationMenuContent>
+                  <ul className="grid w-[300px] gap-1 p-2">
+                    {resourcesNavItems.map((item) => (
+                      <li key={item.path}>
+                        <NavigationMenuLink asChild>
+                          <Link
+                            to={item.path}
+                            className={cn(
+                              "flex items-center gap-3 rounded-lg p-3 transition-all hover:bg-primary/5",
+                              isActive(item.path) && "bg-primary/10"
+                            )}
+                          >
+                            <item.icon className="w-5 h-5 text-secondary" />
+                            <div>
+                              <div className="font-medium text-sm">{item.label}</div>
+                              {item.description && (
+                                <p className="text-xs text-muted-foreground">
+                                  {item.description}
+                                </p>
+                              )}
+                            </div>
+                          </Link>
+                        </NavigationMenuLink>
+                      </li>
+                    ))}
+                  </ul>
+                </NavigationMenuContent>
+              </NavigationMenuItem>
+
+              {/* Apply Link */}
+              <NavigationMenuItem>
                 <Link
-                  key={item.path}
-                  to={isDisabled ? "#" : item.path}
-                  onClick={(e) => {
-                    if (isDisabled) {
-                      e.preventDefault();
-                      navigate("/auth");
-                    }
-                  }}
-                  className={`px-3 py-2 rounded-lg font-medium transition-all duration-200 flex items-center gap-2 whitespace-nowrap ${
-                    isActive(item.path)
-                      ? "bg-primary/10 text-primary"
-                      : isDisabled
-                      ? "text-muted-foreground/50 hover:text-muted-foreground cursor-pointer"
-                      : "text-muted-foreground hover:text-foreground hover:bg-primary/5"
-                  }`}
-                  title={isDisabled ? "Sign in required" : ""}
+                  to="/apply"
+                  className={cn(
+                    "px-3 py-2 rounded-lg font-medium transition-all duration-200 text-sm",
+                    isActive("/apply")
+                      ? "bg-secondary/10 text-secondary"
+                      : "text-secondary hover:bg-secondary/10"
+                  )}
                 >
-                  <item.icon className="w-4 h-4" />
-                  {item.label}
+                  Apply
                 </Link>
-              );
-            })}
-          </nav>
+              </NavigationMenuItem>
+
+              {/* Member Dashboard Link (auth users only) */}
+              {user && (
+                <NavigationMenuItem>
+                  <Link
+                    to="/dashboard"
+                    className={cn(
+                      "px-3 py-2 rounded-lg font-medium transition-all duration-200 text-sm",
+                      isActive("/dashboard")
+                        ? "bg-primary/10 text-primary"
+                        : "text-muted-foreground hover:text-foreground hover:bg-primary/5"
+                    )}
+                  >
+                    Dashboard
+                  </Link>
+                </NavigationMenuItem>
+              )}
+            </NavigationMenuList>
+          </NavigationMenu>
 
           {/* Desktop Actions */}
           <div className="hidden lg:flex items-center gap-2 flex-shrink-0">
@@ -180,103 +259,125 @@ export const Header = () => {
             )}
           </div>
 
-          {/* Mobile Menu Button */}
-          <Button
-            variant="ghost"
-            size="sm"
-            className="lg:hidden flex-shrink-0"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Toggle menu"
-          >
-            {mobileMenuOpen ? (
-              <X className="w-5 h-5" />
-            ) : (
-              <Menu className="w-5 h-5" />
-            )}
-          </Button>
-        </div>
+          {/* Mobile Menu */}
+          <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+            <SheetTrigger asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="lg:hidden flex-shrink-0"
+                aria-label="Toggle menu"
+              >
+                <Menu className="w-5 h-5" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-[300px] sm:w-[350px] p-0">
+              <SheetHeader className="p-4 border-b border-primary/10">
+                <SheetTitle className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-secondary to-accent flex items-center justify-center">
+                    <Sparkles className="w-4 h-4 text-secondary-foreground" />
+                  </div>
+                  <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+                    Menu
+                  </span>
+                </SheetTitle>
+              </SheetHeader>
 
-        {/* Mobile Menu */}
-        {mobileMenuOpen && (
-          <div className="lg:hidden py-4 border-t border-primary/20 animate-fade-in max-h-[calc(100vh-4rem)] overflow-y-auto">
-            <nav className="flex flex-col gap-1 mb-4 max-h-[60vh] overflow-y-auto">
-              {navItems.map((item) => {
-                const isDisabled = item.authRequired && !user;
-                return (
-                  <Link
-                    key={item.path}
-                    to={isDisabled ? "#" : item.path}
-                    onClick={(e) => {
-                      if (isDisabled) {
-                        e.preventDefault();
-                        navigate("/auth");
-                      } else {
-                        setMobileMenuOpen(false);
-                      }
-                    }}
-                    className={`px-4 py-2.5 rounded-lg font-medium transition-all flex items-center gap-3 text-sm ${
-                      isActive(item.path)
-                        ? "bg-secondary/10 text-secondary border border-secondary/20"
-                        : isDisabled
-                        ? "text-muted-foreground/50 hover:text-muted-foreground"
-                        : "text-muted-foreground hover:text-foreground hover:bg-primary/5"
-                    }`}
-                  >
-                    <item.icon className="w-4 h-4 flex-shrink-0" />
-                    <span>{item.label}</span>
-                    {isDisabled && (
-                      <span className="ml-auto text-xs text-muted-foreground/70">Sign in</span>
-                    )}
-                  </Link>
-                );
-              })}
-            </nav>
+              <div className="flex flex-col h-[calc(100vh-5rem)]">
+                <div className="flex-1 overflow-y-auto py-4">
+                  <Accordion type="multiple" className="px-4">
+                    {mobileNavCategories.map((category) => (
+                      <AccordionItem key={category.label} value={category.label}>
+                        <AccordionTrigger className="text-sm font-medium text-muted-foreground hover:text-foreground">
+                          {category.label}
+                        </AccordionTrigger>
+                        <AccordionContent>
+                          <div className="flex flex-col gap-1 py-1">
+                            {category.items.map((item) => {
+                              const isDisabled = item.authRequired && !user;
+                              return (
+                                <Link
+                                  key={item.path}
+                                  to={isDisabled ? "#" : item.path}
+                                  onClick={(e) => {
+                                    if (isDisabled) {
+                                      e.preventDefault();
+                                      navigate("/auth");
+                                    }
+                                    setMobileMenuOpen(false);
+                                  }}
+                                  className={cn(
+                                    "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all",
+                                    isActive(item.path)
+                                      ? "bg-primary/10 text-primary font-medium"
+                                      : isDisabled
+                                      ? "text-muted-foreground/50"
+                                      : "text-muted-foreground hover:text-foreground hover:bg-primary/5"
+                                  )}
+                                >
+                                  <item.icon className="w-4 h-4 flex-shrink-0" />
+                                  <span>{item.label}</span>
+                                  {isDisabled && (
+                                    <span className="ml-auto text-xs">Sign in</span>
+                                  )}
+                                  {isActive(item.path) && (
+                                    <ChevronRight className="w-4 h-4 ml-auto" />
+                                  )}
+                                </Link>
+                              );
+                            })}
+                          </div>
+                        </AccordionContent>
+                      </AccordionItem>
+                    ))}
+                  </Accordion>
+                </div>
 
-            <div className="flex flex-col gap-2 px-4 pt-4 border-t border-primary/20">
-              <WalletConnect />
-              {!user ? (
-                <Button
-                  onClick={() => {
-                    navigate("/auth");
-                    setMobileMenuOpen(false);
-                  }}
-                  size="sm"
-                  className="w-full bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70"
-                >
-                  <LogIn className="w-4 h-4 mr-2" />
-                  Sign In
-                </Button>
-              ) : (
-                <>
-                  {isAdmin && (
+                {/* Mobile Actions */}
+                <div className="p-4 border-t border-primary/10 space-y-2">
+                  <WalletConnect />
+                  {!user ? (
                     <Button
                       onClick={() => {
-                        navigate("/admin");
+                        navigate("/auth");
                         setMobileMenuOpen(false);
                       }}
-                      size="sm"
-                      className="w-full bg-gradient-to-r from-secondary to-secondary/80 hover:from-secondary/90 hover:to-secondary/70"
+                      className="w-full bg-gradient-to-r from-primary to-primary/80"
                     >
-                      <Shield className="w-4 h-4 mr-2" />
-                      Admin
+                      <LogIn className="w-4 h-4 mr-2" />
+                      Sign In
                     </Button>
+                  ) : (
+                    <>
+                      {isAdmin && (
+                        <Button
+                          onClick={() => {
+                            navigate("/admin");
+                            setMobileMenuOpen(false);
+                          }}
+                          className="w-full bg-gradient-to-r from-secondary to-secondary/80"
+                        >
+                          <Shield className="w-4 h-4 mr-2" />
+                          Admin
+                        </Button>
+                      )}
+                      <Button
+                        onClick={() => {
+                          handleSignOut();
+                          setMobileMenuOpen(false);
+                        }}
+                        variant="outline"
+                        className="w-full border-primary/30"
+                      >
+                        Sign Out
+                      </Button>
+                    </>
                   )}
-                  <Button
-                    onClick={() => {
-                      handleSignOut();
-                      setMobileMenuOpen(false);
-                    }}
-                    size="sm"
-                    variant="outline"
-                    className="w-full border-primary/30"
-                  >
-                    Sign Out
-                  </Button>
-                </>
-              )}
-            </div>
-          </div>
-        )}
+                </div>
+              </div>
+            </SheetContent>
+          </Sheet>
+        </div>
       </div>
     </header>
   );

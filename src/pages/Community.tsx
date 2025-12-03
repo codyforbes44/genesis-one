@@ -1,6 +1,4 @@
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/Footer";
-import { ParticleField } from "@/components/ParticleField";
+import { MainLayout } from "@/components/layout/MainLayout";
 import { SampleDownload } from "@/components/community/SampleDownload";
 import { NewsletterSignup } from "@/components/community/NewsletterSignup";
 import { TestimonialsSection } from "@/components/TestimonialsSection";
@@ -9,11 +7,8 @@ import { Users } from "lucide-react";
 
 const Community = () => {
   return (
-    <div className="relative min-h-screen bg-background text-foreground">
-      <ParticleField />
-      <Header />
-      
-      <main className="pt-24 pb-20">
+    <MainLayout showParticles>
+      <div className="pt-8 pb-20">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
             <Badge className="mb-6 px-6 py-2">
@@ -34,10 +29,8 @@ const Community = () => {
         <SampleDownload />
         <TestimonialsSection />
         <NewsletterSignup />
-      </main>
-
-      <Footer />
-    </div>
+      </div>
+    </MainLayout>
   );
 };
 
