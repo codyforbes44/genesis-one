@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/Footer";
+import { MainLayout } from "@/components/layout/MainLayout";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { TrendingUp, DollarSign, Target, Brain, AlertCircle, ChevronRight } from "lucide-react";
@@ -85,9 +84,8 @@ const Insights = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,hsl(45_90%_60%/0.08),transparent_50%)]" />
-      <Header />
+    <MainLayout>
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,hsl(var(--secondary)/0.08),transparent_50%)]" />
       
       <main className="container mx-auto px-4 py-8 relative z-10">
         <div className="max-w-7xl mx-auto">
@@ -141,7 +139,7 @@ const Insights = () => {
             {marketInsights.map((insight, i) => (
               <Card 
                 key={i} 
-                className="p-8 bg-card/80 backdrop-blur-xl border-2 border-primary/20 hover:border-secondary/40 transition-all duration-300 hover:shadow-[0_0_40px_rgba(255,215,0,0.1)] group cursor-pointer"
+                className="p-8 bg-card/80 backdrop-blur-xl border-2 border-primary/20 hover:border-secondary/40 transition-all duration-300 hover:shadow-[0_0_40px_hsl(var(--secondary)/0.1)] group cursor-pointer"
               >
                 <div className="flex items-start gap-6">
                   <div className={`w-16 h-16 rounded-2xl bg-${insight.color}/10 border-2 border-${insight.color}/30 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform`}>
@@ -202,7 +200,7 @@ const Insights = () => {
             </p>
             <Button 
               size="lg"
-              className="bg-gradient-to-r from-secondary to-secondary/80 hover:from-secondary/90 hover:to-secondary/70 text-secondary-foreground font-bold px-10 py-6 shadow-[0_0_30px_rgba(255,215,0,0.3)]"
+              className="bg-gradient-to-r from-secondary to-secondary/80 hover:from-secondary/90 hover:to-secondary/70 text-secondary-foreground font-bold px-10 py-6 shadow-[0_0_30px_hsl(var(--secondary)/0.3)]"
               onClick={() => navigate("/membership")}
             >
               Upgrade Membership
@@ -210,9 +208,7 @@ const Insights = () => {
           </Card>
         </div>
       </main>
-
-      <Footer />
-    </div>
+    </MainLayout>
   );
 };
 

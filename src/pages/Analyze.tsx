@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/Footer";
+import { MainLayout } from "@/components/layout/MainLayout";
 import { Card } from "@/components/ui/card";
 import { Search, TrendingUp, BarChart3, Zap } from "lucide-react";
 import { TokenAnalyzer } from "@/components/analyze/TokenAnalyzer";
@@ -34,9 +33,7 @@ const Analyze = () => {
   if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-background cyber-grid">
-      <Header />
-      
+    <MainLayout className="cyber-grid">
       <main className="container mx-auto px-4 py-8">
         <div className="max-w-7xl mx-auto">
           {/* Hero Section */}
@@ -94,9 +91,7 @@ const Analyze = () => {
           <TokenAnalyzer />
         </div>
       </main>
-
-      <Footer />
-    </div>
+    </MainLayout>
   );
 };
 

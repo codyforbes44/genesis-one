@@ -1,17 +1,12 @@
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/Footer";
+import { MainLayout } from "@/components/layout/MainLayout";
 import { SuperGrokChat } from "@/components/SuperGrokChat";
-import { ParticleField } from "@/components/ParticleField";
 import { Card, CardContent } from "@/components/ui/card";
 import { Sparkles, Zap, Globe, Shield } from "lucide-react";
 
 const Grok = () => {
   return (
-    <div className="relative min-h-screen bg-background text-foreground">
-      <ParticleField />
-      <Header />
-      
-      <div className="pt-32 pb-16">
+    <MainLayout showParticles>
+      <div className="pt-16 pb-16">
         <div className="container mx-auto px-4 max-w-6xl">
           {/* Header */}
           <div className="text-center mb-12 animate-fade-in">
@@ -121,9 +116,7 @@ const Grok = () => {
           </Card>
         </div>
       </div>
-
-      <Footer />
-    </div>
+    </MainLayout>
   );
 };
 
