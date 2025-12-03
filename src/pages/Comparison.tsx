@@ -1,6 +1,4 @@
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/Footer";
-import { ParticleField } from "@/components/ParticleField";
+import { MainLayout } from "@/components/layout/MainLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Check, X, TrendingUp, Users, Lock, Zap, Target, Shield } from "lucide-react";
@@ -56,56 +54,21 @@ const Comparison = () => {
   ];
 
   const advantages = [
-    {
-      icon: TrendingUp,
-      title: "Superior Returns",
-      description: "384% average 3-year returns vs. 18% traditional VC",
-      metric: "21x better"
-    },
-    {
-      icon: Zap,
-      title: "Faster Liquidity",
-      description: "6-18 month exit timelines vs. 7-10 year lockups",
-      metric: "10x faster"
-    },
-    {
-      icon: Users,
-      title: "Exclusive Network",
-      description: "Direct access to 1,365+ elite crypto investors",
-      metric: "1,365+ members"
-    },
-    {
-      icon: Lock,
-      title: "No Lock-ups",
-      description: "Exit positions at will, unlike traditional funds",
-      metric: "0 days locked"
-    },
-    {
-      icon: Target,
-      title: "Curated Deal Flow",
-      description: "500+ vetted opportunities annually from top-tier sources",
-      metric: "500+ deals/yr"
-    },
-    {
-      icon: Shield,
-      title: "Institutional Security",
-      description: "$100M insurance coverage + multi-sig custody",
-      metric: "$100M insured"
-    }
+    { icon: TrendingUp, title: "Superior Returns", description: "384% average 3-year returns vs. 18% traditional VC", metric: "21x better" },
+    { icon: Zap, title: "Faster Liquidity", description: "6-18 month exit timelines vs. 7-10 year lockups", metric: "10x faster" },
+    { icon: Users, title: "Exclusive Network", description: "Direct access to 1,365+ elite crypto investors", metric: "1,365+ members" },
+    { icon: Lock, title: "No Lock-ups", description: "Exit positions at will, unlike traditional funds", metric: "0 days locked" },
+    { icon: Target, title: "Curated Deal Flow", description: "500+ vetted opportunities annually from top-tier sources", metric: "500+ deals/yr" },
+    { icon: Shield, title: "Institutional Security", description: "$100M insurance coverage + multi-sig custody", metric: "$100M insured" }
   ];
 
   return (
-    <div className="relative min-h-screen bg-background text-foreground">
-      <ParticleField />
-      <Header />
-      
-      <main className="pt-24 pb-20">
+    <MainLayout showParticles>
+      <div className="pt-8 pb-20">
         <div className="container mx-auto px-4">
           {/* Hero */}
           <div className="text-center mb-16">
-            <Badge className="mb-6 px-6 py-2">
-              Competitive Analysis
-            </Badge>
+            <Badge className="mb-6 px-6 py-2">Competitive Analysis</Badge>
             <h1 className="text-4xl md:text-6xl font-bold mb-6">
               <span className="bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">
                 Why רֵאשִׁית אֶחָד?
@@ -127,9 +90,7 @@ const Comparison = () => {
                       <Icon className="w-6 h-6 text-primary" />
                     </div>
                     <CardTitle className="text-lg">{advantage.title}</CardTitle>
-                    <Badge variant="secondary" className="w-fit mt-2">
-                      {advantage.metric}
-                    </Badge>
+                    <Badge variant="secondary" className="w-fit mt-2">{advantage.metric}</Badge>
                   </CardHeader>
                   <CardContent>
                     <CardDescription>{advantage.description}</CardDescription>
@@ -164,44 +125,28 @@ const Comparison = () => {
                             <td className="p-4 font-medium">{item.feature}</td>
                             <td className="p-4 text-center">
                               {typeof item.genesis === 'boolean' ? (
-                                item.genesis ? (
-                                  <Check className="w-5 h-5 text-green-500 mx-auto" />
-                                ) : (
-                                  <X className="w-5 h-5 text-muted-foreground mx-auto" />
-                                )
+                                item.genesis ? <Check className="w-5 h-5 text-green-500 mx-auto" /> : <X className="w-5 h-5 text-muted-foreground mx-auto" />
                               ) : (
                                 <span className="font-semibold text-primary">{item.genesis}</span>
                               )}
                             </td>
                             <td className="p-4 text-center">
                               {typeof item.tradVC === 'boolean' ? (
-                                item.tradVC ? (
-                                  <Check className="w-5 h-5 text-green-500 mx-auto" />
-                                ) : (
-                                  <X className="w-5 h-5 text-muted-foreground mx-auto" />
-                                )
+                                item.tradVC ? <Check className="w-5 h-5 text-green-500 mx-auto" /> : <X className="w-5 h-5 text-muted-foreground mx-auto" />
                               ) : (
                                 <span className="text-muted-foreground">{item.tradVC}</span>
                               )}
                             </td>
                             <td className="p-4 text-center">
                               {typeof item.cryptoHF === 'boolean' ? (
-                                item.cryptoHF ? (
-                                  <Check className="w-5 h-5 text-green-500 mx-auto" />
-                                ) : (
-                                  <X className="w-5 h-5 text-muted-foreground mx-auto" />
-                                )
+                                item.cryptoHF ? <Check className="w-5 h-5 text-green-500 mx-auto" /> : <X className="w-5 h-5 text-muted-foreground mx-auto" />
                               ) : (
                                 <span className="text-muted-foreground">{item.cryptoHF}</span>
                               )}
                             </td>
                             <td className="p-4 text-center">
                               {typeof item.angelNet === 'boolean' ? (
-                                item.angelNet ? (
-                                  <Check className="w-5 h-5 text-green-500 mx-auto" />
-                                ) : (
-                                  <X className="w-5 h-5 text-muted-foreground mx-auto" />
-                                )
+                                item.angelNet ? <Check className="w-5 h-5 text-green-500 mx-auto" /> : <X className="w-5 h-5 text-muted-foreground mx-auto" />
                               ) : (
                                 <span className="text-muted-foreground">{item.angelNet}</span>
                               )}
@@ -233,10 +178,8 @@ const Comparison = () => {
             </CardContent>
           </Card>
         </div>
-      </main>
-
-      <Footer />
-    </div>
+      </div>
+    </MainLayout>
   );
 };
 

@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/Footer";
+import { MainLayout } from "@/components/layout/MainLayout";
 import { Card } from "@/components/ui/card";
 import { ArrowRightLeft, TrendingUp, DollarSign } from "lucide-react";
 import { SwapInterface } from "@/components/swap/SwapInterface";
@@ -9,14 +8,14 @@ import { useNavigate } from "react-router-dom";
 
 const Swap = () => {
   const navigate = useNavigate();
-  const [user, setUser] = useState<any>(null);
+  const [userId, setUserId] = useState<string | null>(null);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (!session) {
         navigate("/auth");
       } else {
-        setUser(session.user);
+        setUserId(session.user.id);
       }
     });
 
@@ -24,22 +23,20 @@ const Swap = () => {
       if (!session) {
         navigate("/auth");
       } else {
-        setUser(session.user);
+        setUserId(session.user.id);
       }
     });
 
     return () => subscription.unsubscribe();
   }, [navigate]);
 
-  if (!user) return null;
+  if (!userId) return null;
 
   return (
-    <div className="min-h-screen bg-background cyber-grid">
-      <Header />
-      
-      <main className="container mx-auto px-4 py-8">
-        <div className="max-w-7xl mx-auto">
-          {/* Hero Section */}
+    <MainLayout>
+      <div className="py-8">
+        <div className="container mx-auto px-4 max-w-7xl">
+          {/* Hero */}
           <div className="text-center mb-12">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-6">
               <ArrowRightLeft className="w-5 h-5 text-primary" />
@@ -49,7 +46,7 @@ const Swap = () => {
               Best Rates Guaranteed
             </h1>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Swap tokens across multiple chains with aggregated liquidity, minimal slippage, and instant execution
+              Swap tokens across multiple chains with aggregated liquidity and minimal slippage
             </p>
           </div>
 
@@ -92,13 +89,11 @@ const Swap = () => {
 
           {/* Swap Interface */}
           <div className="max-w-2xl mx-auto">
-            <SwapInterface userId={user.id} />
+            <SwapInterface userId={userId} />
           </div>
         </div>
-      </main>
-
-      <Footer />
-    </div>
+      </div>
+    </MainLayout>
   );
 };
 

@@ -1,20 +1,13 @@
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/Footer";
+import { MainLayout } from "@/components/layout/MainLayout";
 import { MembershipTiers } from "@/components/MembershipTiers";
 import { AccessForm } from "@/components/AccessForm";
-import { ParticleField } from "@/components/ParticleField";
 
 const Membership = () => {
   return (
-    <div className="relative min-h-screen bg-background text-foreground">
-      <ParticleField />
-      <Header />
-      <div className="pt-16">
-        <MembershipTiers />
-        <AccessForm />
-      </div>
-      <Footer />
-    </div>
+    <MainLayout showParticles>
+      <MembershipTiers />
+      <AccessForm />
+    </MainLayout>
   );
 };
 
