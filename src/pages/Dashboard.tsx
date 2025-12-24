@@ -18,13 +18,18 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
-import { DashboardSkeleton, StatCardSkeleton } from "@/components/ui/loading-skeleton";
+import { DashboardSkeleton } from "@/components/ui/loading-skeleton";
 import { InlineError } from "@/components/ErrorBoundary";
 import { useLoadingAnnounce } from "@/hooks/useAccessibility";
+import { QuickStats } from "@/components/dashboard/QuickStats";
+import { PortfolioChart } from "@/components/dashboard/PortfolioChart";
+import { ActivityFeed } from "@/components/dashboard/ActivityFeed";
+import { UpcomingDeals } from "@/components/dashboard/UpcomingDeals";
 
 const Dashboard = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [userId, setUserId] = useState<string | null>(null);
   const [profile, setProfile] = useState<any>(null);
   const [rewards, setRewards] = useState<any>(null);
   const [applicationStatus, setApplicationStatus] = useState<any>(null);
@@ -52,6 +57,7 @@ const Dashboard = () => {
       setProfile(profileRes.data);
       setRewards(rewardsRes.data);
       setApplicationStatus(applicationRes.data);
+      setUserId(userId);
       setRetryCount(0);
     } catch (err: any) {
       console.error("Error loading dashboard:", err);
@@ -129,67 +135,16 @@ const Dashboard = () => {
           </div>
         </header>
 
-        {/* Quick Stats */}
-        <section aria-labelledby="stats-heading" className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <h2 id="stats-heading" className="sr-only">Account Statistics</h2>
-          <Card className="bg-gradient-to-br from-primary/10 to-primary/5 border-primary/20">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Level</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-baseline gap-2">
-                <span className="text-2xl md:text-3xl font-bold text-primary" aria-label={`Level ${rewards?.level || 1}`}>
-                  {rewards?.level || 1}
-                </span>
-                <Trophy className="w-5 h-5 text-primary" aria-hidden="true" />
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-gradient-to-br from-secondary/10 to-secondary/5 border-secondary/20">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Points</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-baseline gap-2">
-                <span className="text-2xl md:text-3xl font-bold text-secondary" aria-label={`${rewards?.points || 0} points`}>
-                  {rewards?.points || 0}
-                </span>
-                <Zap className="w-5 h-5 text-secondary" aria-hidden="true" />
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-gradient-to-br from-accent/10 to-accent/5 border-accent/20">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Referrals</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-baseline gap-2">
-                <span className="text-2xl md:text-3xl font-bold text-accent" aria-label={`${rewards?.referral_count || 0} referrals`}>
-                  {rewards?.referral_count || 0}
-                </span>
-                <Users className="w-5 h-5 text-accent" aria-hidden="true" />
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-gradient-to-br from-primary/10 to-secondary/5 border-primary/20">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Earned</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <span className="text-2xl md:text-3xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent" aria-label={`$${rewards?.total_earned || 0} earned`}>
-                ${rewards?.total_earned || 0}
-              </span>
-            </CardContent>
-          </Card>
-        </section>
+        {/* Quick Stats with Animations */}
+        <QuickStats rewards={rewards} />
 
         {/* Main Content */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left Column */}
           <div className="lg:col-span-2 space-y-6">
+            {/* Portfolio Performance Chart */}
+            <PortfolioChart userId={userId || undefined} />
+
             {/* Application Status */}
             {applicationStatus && (
               <Card>
@@ -302,6 +257,9 @@ const Dashboard = () => {
 
           {/* Right Column */}
           <aside className="space-y-6" aria-label="Sidebar">
+            {/* Activity Feed */}
+            {userId && <ActivityFeed userId={userId} limit={8} />}
+
             {/* Profile Card */}
             <Card>
               <CardHeader>
