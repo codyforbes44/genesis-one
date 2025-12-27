@@ -4,19 +4,22 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "sonner";
-import { Send, Bot, User, Sparkles, RotateCcw } from "lucide-react";
+import { Send, Bot, User, Sparkles, RotateCcw, Zap } from "lucide-react";
 import { SuggestedPrompts } from "@/components/chat/SuggestedPrompts";
 import { MarkdownMessage } from "@/components/chat/MarkdownMessage";
 import { ConversationHistory, Conversation } from "@/components/chat/ConversationHistory";
+import { CitationDisplay, Citation } from "@/components/chat/CitationDisplay";
+import { XVerifiedBadge } from "@/components/XVerifiedBadge";
 
 interface Message {
   role: 'user' | 'assistant';
   content: string;
+  citations?: Citation[];
 }
 
 const INITIAL_MESSAGE: Message = {
   role: 'assistant',
-  content: 'Greetings. I am **SuperGrok**, your guide through the cryptographic frontier. \n\nHow may I illuminate the path of decentralization for you today? Feel free to explore the suggested topics below or ask me anything about:\n\n- 🔐 Blockchain & Cryptography\n- 📈 Market Analysis & Trading\n- 🛡️ Security Best Practices\n- ₿ Bitcoin Philosophy\n- 🌐 DeFi & Web3'
+  content: 'Greetings. I am **SuperGrok**, powered by xAI with real-time Live Search.\n\nI have access to live data from X (Twitter), web sources, and breaking news. How may I illuminate the cryptographic frontier for you today?\n\n- 📡 **Real-time X posts** and crypto discourse\n- 🌐 **Live web search** for current information\n- 📰 **Breaking news** from verified sources\n- 🔐 Blockchain & Cryptography expertise\n- ₿ Bitcoin philosophy and market analysis'
 };
 
 const STORAGE_KEY = 'supergrok-conversations';
@@ -137,7 +140,7 @@ export const SuperGrokChat = () => {
         if (response.status === 429) {
           toast.error('Rate limit exceeded. Please wait before sending more messages.');
         } else if (response.status === 402) {
-          toast.error('AI credits depleted. Please top up your workspace.');
+          toast.error('API credits depleted. Please check your xAI subscription.');
         } else {
           toast.error('Failed to get response from SuperGrok');
         }
@@ -149,9 +152,10 @@ export const SuperGrokChat = () => {
       const decoder = new TextDecoder();
       let assistantContent = '';
       let buffer = '';
+      let citations: Citation[] = [];
 
       // Add initial assistant message
-      setMessages(prev => [...prev, { role: 'assistant', content: '' }]);
+      setMessages(prev => [...prev, { role: 'assistant', content: '', citations: [] }]);
 
       while (true) {
         const { done, value } = await reader.read();
@@ -171,13 +175,24 @@ export const SuperGrokChat = () => {
           try {
             const parsed = JSON.parse(data);
             const content = parsed.choices?.[0]?.delta?.content;
+            
+            // Check for citations in the response
+            if (parsed.citations) {
+              citations = parsed.citations.map((c: any) => ({
+                url: c.url || c,
+                title: c.title,
+                source_type: c.source_type
+              }));
+            }
+
             if (content) {
               assistantContent += content;
               setMessages(prev => {
                 const newMessages = [...prev];
                 newMessages[newMessages.length - 1] = {
                   role: 'assistant',
-                  content: assistantContent
+                  content: assistantContent,
+                  citations
                 };
                 return newMessages;
               });
@@ -186,6 +201,19 @@ export const SuperGrokChat = () => {
             // Ignore JSON parse errors for incomplete chunks
           }
         }
+      }
+
+      // Final update with citations
+      if (citations.length > 0) {
+        setMessages(prev => {
+          const newMessages = [...prev];
+          newMessages[newMessages.length - 1] = {
+            role: 'assistant',
+            content: assistantContent,
+            citations
+          };
+          return newMessages;
+        });
       }
     } catch (error) {
       console.error('Chat error:', error);
@@ -242,11 +270,15 @@ export const SuperGrokChat = () => {
               <Sparkles className="w-6 h-6 text-primary-foreground" />
             </div>
             <div>
-              <div className="text-xl bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-                SuperGrok AI
+              <div className="flex items-center gap-2">
+                <span className="text-xl bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+                  SuperGrok AI
+                </span>
+                <XVerifiedBadge size="sm" />
               </div>
-              <div className="text-xs text-muted-foreground font-normal">
-                Powered by Genesis Premium+ | Integrated with 𝕏
+              <div className="flex items-center gap-2 text-xs text-muted-foreground font-normal">
+                <Zap className="w-3 h-3 text-amber-500" />
+                <span>Powered by xAI Grok with Live Search</span>
               </div>
             </div>
           </CardTitle>
@@ -298,6 +330,9 @@ export const SuperGrokChat = () => {
                     content={message.content} 
                     isUser={message.role === 'user'} 
                   />
+                  {message.role === 'assistant' && message.citations && message.citations.length > 0 && (
+                    <CitationDisplay citations={message.citations} />
+                  )}
                 </div>
                 {message.role === 'user' && (
                   <div className="w-8 h-8 rounded-full bg-secondary/10 flex items-center justify-center flex-shrink-0">
@@ -330,7 +365,7 @@ export const SuperGrokChat = () => {
           <Input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask SuperGrok about blockchain, crypto, or Genesis One..."
+            placeholder="Ask about real-time crypto news, X posts, market trends..."
             className="bg-input border-primary/20"
             disabled={isStreaming}
             aria-label="Chat message input"

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { FileText, Github, Search, Mail, Play } from 'lucide-react';
+import { FileText, Github, Search, Mail, Play, Twitter } from 'lucide-react';
 import { NodeSetupModal } from './NodeSetupModal';
+import { XVerifiedBadge } from '@/components/XVerifiedBadge';
 import genesisLogo from "@/assets/chains/genesis.svg";
 
 const footerLinks = [
@@ -42,11 +43,28 @@ export const BlockchainFooter = () => {
               className="w-10 h-10"
             />
             <div>
-              <h3 className="font-serif text-xl font-semibold text-foreground mb-1">
-                רֵאשִׁית אֶחָד
-              </h3>
+              <div className="flex items-center gap-2">
+                <h3 className="font-serif text-xl font-semibold text-foreground">
+                  רֵאשִׁית אֶחָד
+                </h3>
+                <XVerifiedBadge size="sm" />
+              </div>
               <p className="text-sm text-muted-foreground">Genesis One</p>
             </div>
+          </div>
+
+          {/* Social & Verified Badge */}
+          <div className="flex items-center gap-4">
+            <a
+              href="https://x.com/Genesis1io"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-amber-500/10 to-yellow-600/10 hover:from-amber-500/20 hover:to-yellow-600/20 border border-amber-500/30 transition-all"
+            >
+              <Twitter size={18} className="text-amber-500" />
+              <span className="text-sm font-medium text-foreground">@Genesis1io</span>
+              <XVerifiedBadge size="sm" />
+            </a>
           </div>
 
           {/* Links */}
