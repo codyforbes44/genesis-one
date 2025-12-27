@@ -21,31 +21,46 @@ interface JsonRpcRequest {
 // Generic JSON-RPC query function
 async function queryRpc(rpcUrl: string, method: string, params: unknown[] = []): Promise<unknown> {
   console.log(`Querying RPC ${rpcUrl}: ${method}`, params);
-  
+
   const request: JsonRpcRequest = {
     jsonrpc: '2.0',
     id: 1,
     method,
-    params
+    params,
   };
 
-  const response = await fetch(rpcUrl, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(request)
-  });
+  // Prevent long hangs that can crash the function runtime
+  const controller = new AbortController();
+  const timeoutMs = 8000;
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
-  if (!response.ok) {
-    throw new Error(`RPC request failed: ${response.status}`);
+  try {
+    const response = await fetch(rpcUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(request),
+      signal: controller.signal,
+    });
+
+    if (!response.ok) {
+      throw new Error(`RPC request failed: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    if (data.error) {
+      throw new Error(data.error.message || 'RPC error');
+    }
+
+    return data.result;
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      throw new Error(`RPC request timed out after ${timeoutMs}ms`);
+    }
+    throw err;
+  } finally {
+    clearTimeout(timeoutId);
   }
-
-  const data = await response.json();
-  
-  if (data.error) {
-    throw new Error(data.error.message || 'RPC error');
-  }
-
-  return data.result;
 }
 
 // Genesis One specific queries
@@ -512,14 +527,16 @@ serve(async (req) => {
 
   } catch (error) {
     console.error('Blockchain query error:', error);
+
+    // IMPORTANT: return 200 so the client can handle "offline" gracefully (instead of hard-failing on 500)
     return new Response(
-      JSON.stringify({ 
-        success: false, 
-        error: error instanceof Error ? error.message : 'Unknown error' 
+      JSON.stringify({
+        success: false,
+        error: error instanceof Error ? error.message : 'Unknown error',
       }),
-      { 
-        status: 500, 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+      {
+        status: 200,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       }
     );
   }
