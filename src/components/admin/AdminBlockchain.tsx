@@ -113,8 +113,8 @@ export const AdminBlockchain = () => {
                 >
                   <div className="space-y-2 flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="font-semibold">
-                        {verification.profiles?.display_name || 'Unknown'}
+                      <span className="font-semibold font-mono text-sm">
+                        {verification.wallet_address.slice(0, 8)}...{verification.wallet_address.slice(-6)}
                       </span>
                       {verification.verified ? (
                         <Badge className="bg-primary text-primary-foreground">
