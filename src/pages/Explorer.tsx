@@ -226,47 +226,20 @@ const Explorer = () => {
               Search blocks, transactions, and addresses across multiple chains
             </p>
             
-            {/* Chain Selector */}
+            {/* Chain Selector with Network Health */}
             <ChainSelector
               selectedChain={selectedChain}
               onChainChange={handleChainChange}
               isLoading={isLoading}
+              error={error}
+              networkHealth={{
+                isConnected: !error,
+                isSyncing: networkStats?.isSyncing ?? false,
+                latestBlock: networkStats?.latestBlockHeight,
+                blockTime: networkStats?.avgBlockTime,
+                lastUpdate: new Date()
+              }}
             />
-            
-            {/* Connection Status */}
-            <div className="flex items-center justify-center gap-2 mt-4">
-              <Badge 
-                variant="outline" 
-                className="bg-card/50"
-                style={{ 
-                  borderColor: `${chainConfig.color}50`,
-                  color: chainConfig.color 
-                }}
-              >
-                <div 
-                  className="w-2 h-2 rounded-full mr-2" 
-                  style={{ backgroundColor: chainConfig.color }} 
-                />
-                {chainConfig.name}
-              </Badge>
-              {error ? (
-                <Badge variant="outline" className="bg-destructive/10 text-destructive border-destructive/30">
-                  <WifiOff className="w-3 h-3 mr-1" />
-                  Using mock data
-                </Badge>
-              ) : (
-                <Badge variant="outline" className="bg-primary/10 text-primary border-primary/30">
-                  <Wifi className="w-3 h-3 mr-1" />
-                  {selectedChain === 'ethereum' ? 'Connected via QuickNode' : 'Testnet'}
-                </Badge>
-              )}
-              {networkStats?.isSyncing && (
-                <Badge variant="outline" className="bg-secondary/10 text-secondary border-secondary/30">
-                  <Loader2 className="w-3 h-3 mr-1 animate-spin" />
-                  Syncing...
-                </Badge>
-              )}
-            </div>
           </div>
 
           {/* Search Bar */}
