@@ -6,6 +6,7 @@ const navLinks = [
   { label: 'Why', href: '#why', id: 'why' },
   { label: 'Roadmap', href: '#roadmap', id: 'roadmap' },
   { label: 'Specs', href: '#specs', id: 'specs' },
+  { label: 'Whitepaper', href: '/whitepaper' },
   { label: 'GitHub', href: 'https://github.com', external: true },
 ];
 

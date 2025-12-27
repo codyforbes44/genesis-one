@@ -4,7 +4,7 @@ import { FileText, Github, Search, Mail, Play } from 'lucide-react';
 import { NodeSetupModal } from './NodeSetupModal';
 
 const footerLinks = [
-  { label: 'Whitepaper', href: '#whitepaper', icon: FileText },
+  { label: 'Whitepaper', href: '/whitepaper', icon: FileText },
   { label: 'GitHub Repo', href: 'https://github.com/genesis-one', icon: Github, external: true },
   { label: 'Block Explorer', href: '#explorer', icon: Search },
   { label: 'Contact', href: 'mailto:hello@genesis-one.io', icon: Mail },
