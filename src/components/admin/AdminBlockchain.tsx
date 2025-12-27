@@ -4,10 +4,19 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { Shield, CheckCircle, XCircle, Wallet, Calendar } from "lucide-react";
+import type { Tables } from "@/integrations/supabase/types";
+
+type BlockchainVerification = Tables<"blockchain_verifications">;
+
+interface Stats {
+  total: number;
+  verified: number;
+  pending: number;
+}
 
 export const AdminBlockchain = () => {
-  const [verifications, setVerifications] = useState<any[]>([]);
-  const [stats, setStats] = useState({ total: 0, verified: 0, pending: 0 });
+  const [verifications, setVerifications] = useState<BlockchainVerification[]>([]);
+  const [stats, setStats] = useState<Stats>({ total: 0, verified: 0, pending: 0 });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -18,10 +27,7 @@ export const AdminBlockchain = () => {
     try {
       const { data, error } = await supabase
         .from('blockchain_verifications')
-        .select(`
-          *,
-          profiles(display_name, wallet_address)
-        `)
+        .select('*')
         .order('created_at', { ascending: false });
 
       if (error) throw error;
@@ -34,7 +40,7 @@ export const AdminBlockchain = () => {
         verified: verifs.filter(v => v.verified).length,
         pending: verifs.filter(v => !v.verified).length,
       });
-    } catch (error: any) {
+    } catch (error) {
       toast.error("Failed to fetch verifications");
       console.error(error);
     } finally {

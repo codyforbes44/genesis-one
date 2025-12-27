@@ -1,37 +1,18 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { FlaskConical, TrendingUp, Download, ExternalLink, Search, Calendar } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { FlaskConical, Download, ExternalLink, Search, Calendar } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useSession } from "@/hooks/useSession";
 
 const Research = () => {
   const navigate = useNavigate();
-  const [user, setUser] = useState<any>(null);
+  const { user, loading } = useSession({ redirectOnUnauthenticated: "/auth" });
   const [searchQuery, setSearchQuery] = useState("");
-
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (!session) {
-        navigate("/auth");
-      } else {
-        setUser(session.user);
-      }
-    });
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!session) {
-        navigate("/auth");
-      } else {
-        setUser(session.user);
-      }
-    });
-
-    return () => subscription.unsubscribe();
-  }, [navigate]);
+  const [activeCategory, setActiveCategory] = useState("All");
 
   const researchReports = [
     {
@@ -97,7 +78,6 @@ const Research = () => {
   ];
 
   const categories = ["All", "Market Analysis", "Technical Analysis", "Risk Management", "Emerging Trends", "Data Science"];
-  const [activeCategory, setActiveCategory] = useState("All");
 
   const filteredReports = researchReports.filter(report => {
     const matchesSearch = searchQuery === "" || 
@@ -109,7 +89,7 @@ const Research = () => {
     return matchesSearch && matchesCategory;
   });
 
-  if (!user) return null;
+  if (loading || !user) return null;
 
   return (
     <MainLayout>

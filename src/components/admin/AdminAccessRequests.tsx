@@ -5,9 +5,19 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { CheckCircle, XCircle, Clock, Mail, User, Briefcase } from "lucide-react";
+import type { Tables, Enums } from "@/integrations/supabase/types";
+
+type AccessRequest = Tables<"access_requests">;
+type MembershipStatus = Enums<"membership_status">;
+
+interface StatusBadgeConfig {
+  variant: "outline" | "default" | "destructive";
+  icon: typeof Clock | typeof CheckCircle | typeof XCircle;
+  color: string;
+}
 
 export const AdminAccessRequests = () => {
-  const [requests, setRequests] = useState<any[]>([]);
+  const [requests, setRequests] = useState<AccessRequest[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -23,7 +33,7 @@ export const AdminAccessRequests = () => {
 
       if (error) throw error;
       setRequests(data || []);
-    } catch (error: any) {
+    } catch (error) {
       toast.error("Failed to fetch requests");
       console.error(error);
     } finally {
@@ -31,14 +41,14 @@ export const AdminAccessRequests = () => {
     }
   };
 
-  const updateRequestStatus = async (id: string, status: string) => {
+  const updateRequestStatus = async (id: string, status: MembershipStatus) => {
     try {
       const { data: { session } } = await supabase.auth.getSession();
       
       const { error } = await supabase
         .from('access_requests')
         .update({
-          status: status as any,
+          status,
           reviewed_by: session?.user.id,
           reviewed_at: new Date().toISOString(),
         })
@@ -48,24 +58,25 @@ export const AdminAccessRequests = () => {
 
       // Log admin action
       await supabase.from('admin_actions').insert({
-        admin_user_id: session?.user.id,
+        admin_user_id: session?.user.id ?? '',
         action_type: 'access_request_review',
         details: { request_id: id, status }
       });
 
       toast.success(`Request ${status}`);
       fetchRequests();
-    } catch (error: any) {
+    } catch (error) {
       toast.error("Failed to update request");
       console.error(error);
     }
   };
 
-  const getStatusBadge = (status: string) => {
-    const variants: Record<string, any> = {
+  const getStatusBadge = (status: MembershipStatus) => {
+    const variants: Record<MembershipStatus, StatusBadgeConfig> = {
       pending: { variant: "outline", icon: Clock, color: "text-secondary" },
       approved: { variant: "default", icon: CheckCircle, color: "text-primary" },
       rejected: { variant: "destructive", icon: XCircle, color: "text-destructive" },
+      suspended: { variant: "destructive", icon: XCircle, color: "text-destructive" },
     };
 
     const config = variants[status] || variants.pending;

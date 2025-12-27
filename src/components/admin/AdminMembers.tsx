@@ -2,13 +2,21 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { User, Wallet, Calendar, Shield } from "lucide-react";
+import type { Tables, Enums } from "@/integrations/supabase/types";
+
+type Profile = Tables<"profiles">;
+type UserRole = Tables<"user_roles">;
+type AppRole = Enums<"app_role">;
+
+interface MemberWithRole extends Profile {
+  user_roles: Pick<UserRole, "role">[] | null;
+}
 
 export const AdminMembers = () => {
-  const [members, setMembers] = useState<any[]>([]);
+  const [members, setMembers] = useState<MemberWithRole[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -19,15 +27,23 @@ export const AdminMembers = () => {
     try {
       const { data, error } = await supabase
         .from('profiles')
-        .select(`
-          *,
-          user_roles(role)
-        `)
+        .select('*')
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      setMembers(data || []);
-    } catch (error: any) {
+      
+      // Fetch roles separately since there's no FK relation
+      const profilesWithRoles: MemberWithRole[] = await Promise.all(
+        (data || []).map(async (profile) => {
+          const { data: roles } = await supabase
+            .from('user_roles')
+            .select('role')
+            .eq('user_id', profile.user_id);
+          return { ...profile, user_roles: roles };
+        })
+      );
+      setMembers(profilesWithRoles);
+    } catch (error) {
       toast.error("Failed to fetch members");
       console.error(error);
     } finally {
@@ -35,7 +51,7 @@ export const AdminMembers = () => {
     }
   };
 
-  const updateMemberRole = async (userId: string, newRole: string) => {
+  const updateMemberRole = async (userId: string, newRole: AppRole) => {
     try {
       const { data: { session } } = await supabase.auth.getSession();
 
@@ -48,13 +64,13 @@ export const AdminMembers = () => {
       // Insert new role
       const { error } = await supabase
         .from('user_roles')
-        .insert({ user_id: userId, role: newRole as any });
+        .insert({ user_id: userId, role: newRole });
 
       if (error) throw error;
 
       // Log admin action
       await supabase.from('admin_actions').insert({
-        admin_user_id: session?.user.id,
+        admin_user_id: session?.user.id ?? '',
         action_type: 'role_change',
         target_user_id: userId,
         details: { new_role: newRole }
@@ -62,14 +78,14 @@ export const AdminMembers = () => {
 
       toast.success("Member role updated");
       fetchMembers();
-    } catch (error: any) {
+    } catch (error) {
       toast.error("Failed to update role");
       console.error(error);
     }
   };
 
-  const getRoleBadgeColor = (role: string) => {
-    const colors: Record<string, string> = {
+  const getRoleBadgeColor = (role: AppRole): string => {
+    const colors: Record<AppRole, string> = {
       admin: "bg-destructive text-destructive-foreground",
       architect: "bg-accent text-accent-foreground",
       pioneer: "bg-secondary text-secondary-foreground",
@@ -130,7 +146,7 @@ export const AdminMembers = () => {
               <div className="w-48">
                 <Select
                   defaultValue={member.user_roles?.[0]?.role || 'initiate'}
-                  onValueChange={(value) => updateMemberRole(member.user_id, value)}
+                  onValueChange={(value) => updateMemberRole(member.user_id, value as AppRole)}
                 >
                   <SelectTrigger className="border-primary/20">
                     <SelectValue />
