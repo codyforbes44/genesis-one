@@ -5,18 +5,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { useBlockchainData, Block, Transaction, AddressInfo, ChainType, CHAIN_CONFIGS } from "@/hooks/useBlockchainData";
 import { LiveBlockNotifications } from "@/components/explorer/LiveBlockNotifications";
 import { BlockCountdown } from "@/components/explorer/BlockCountdown";
 import { GasTracker } from "@/components/explorer/GasTracker";
+import { ChainSelector } from "@/components/explorer/ChainSelector";
 import { 
   Search, Boxes, ArrowRightLeft, Wallet, Clock, Hash, 
   ChevronRight, Copy, ExternalLink, Loader2, Activity,
@@ -233,27 +227,11 @@ const Explorer = () => {
             </p>
             
             {/* Chain Selector */}
-            <div className="flex items-center justify-center gap-4 mb-4">
-              <Select value={selectedChain} onValueChange={(value) => handleChainChange(value as ChainType)}>
-                <SelectTrigger className="w-[200px] bg-card/80 border-primary/30">
-                  <SelectValue placeholder="Select chain" />
-                </SelectTrigger>
-                <SelectContent className="bg-card border-primary/30">
-                  <SelectItem value="ethereum">
-                    <div className="flex items-center gap-2">
-                      <div className="w-3 h-3 rounded-full" style={{ backgroundColor: CHAIN_CONFIGS.ethereum.color }} />
-                      Ethereum Mainnet
-                    </div>
-                  </SelectItem>
-                  <SelectItem value="genesis">
-                    <div className="flex items-center gap-2">
-                      <div className="w-3 h-3 rounded-full" style={{ backgroundColor: CHAIN_CONFIGS.genesis.color }} />
-                      Genesis One Testnet
-                    </div>
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+            <ChainSelector
+              selectedChain={selectedChain}
+              onChainChange={handleChainChange}
+              isLoading={isLoading}
+            />
             
             {/* Connection Status */}
             <div className="flex items-center justify-center gap-2 mt-4">
