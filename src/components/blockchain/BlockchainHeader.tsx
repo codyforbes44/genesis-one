@@ -5,7 +5,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 const navLinks = [
   { label: 'Home', href: '/' },
   { label: 'Whitepaper', href: '/whitepaper' },
-  { label: 'Network', href: '/network' },
+  { label: 'Explorer', href: '/explorer' },
   { label: 'Faucet', href: '/faucet' },
   { label: 'Docs', href: '/documentation' },
   { label: 'Community', href: '/community' },
