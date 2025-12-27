@@ -79,6 +79,8 @@ export interface AddressInfo {
   firstSeen: Date;
   lastSeen: Date;
   recentTransactions: AddressTransaction[];
+  hasMore: boolean;
+  lastBlockScanned?: number;
 }
 
 export interface NetworkStats {
@@ -105,6 +107,7 @@ interface UseBlockchainDataReturn {
   searchBlock: (query: string | number) => Promise<Block | null>;
   searchTransaction: (hash: string) => Promise<Transaction | null>;
   searchAddress: (address: string) => Promise<AddressInfo | null>;
+  loadMoreTransactions: (addressInfo: AddressInfo) => Promise<AddressInfo | null>;
 }
 
 // Convert hex to number
@@ -431,12 +434,12 @@ export function useBlockchainData(autoRefresh = true, refreshInterval = 10000): 
       ]);
       
       const balance = balanceResult.status === 'fulfilled' ? balanceResult.value : null;
-      const txHistory = txHistoryResult.status === 'fulfilled' ? txHistoryResult.value : [];
+      const txHistory = txHistoryResult.status === 'fulfilled' ? txHistoryResult.value : { transactions: [], lastBlockScanned: 0, hasMore: false };
       
       if (balance || txHistory) {
         if (selectedChain === 'ethereum') {
           const ethBalance = balance as { ether: number } | null;
-          const transactions = (txHistory as Array<{
+          const txData = txHistory as { transactions: Array<{
             hash: string;
             blockNumber: number;
             from: string;
@@ -445,7 +448,8 @@ export function useBlockchainData(autoRefresh = true, refreshInterval = 10000): 
             timestamp: number;
             gas: number;
             gasPrice: string;
-          }>) || [];
+          }>; lastBlockScanned: number; hasMore: boolean };
+          const transactions = txData.transactions || [];
           
           return {
             address,
@@ -462,7 +466,9 @@ export function useBlockchainData(autoRefresh = true, refreshInterval = 10000): 
               fee: (tx.gas * parseInt(tx.gasPrice, 16)) / 1e18,
               timestamp: new Date(tx.timestamp * 1000),
               type: tx.from.toLowerCase() === address.toLowerCase() ? 'sent' as const : 'received' as const
-            }))
+            })),
+            hasMore: txData.hasMore,
+            lastBlockScanned: txData.lastBlockScanned
           };
         }
         
@@ -485,11 +491,82 @@ export function useBlockchainData(autoRefresh = true, refreshInterval = 10000): 
           txCount: mockTxs.length,
           firstSeen: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
           lastSeen: new Date(),
-          recentTransactions: mockTxs
+          recentTransactions: mockTxs,
+          hasMore: true,
+          lastBlockScanned: 125800
         };
       }
     } catch (err) {
       console.error('Address search failed:', err);
+    }
+    
+    return null;
+  }, [queryBlockchain, selectedChain]);
+
+  const loadMoreTransactions = useCallback(async (addressInfo: AddressInfo): Promise<AddressInfo | null> => {
+    try {
+      const txHistoryResult = await queryBlockchain('getAddressTransactions', { 
+        address: addressInfo.address, 
+        count: 10,
+        startBlock: addressInfo.lastBlockScanned 
+      });
+      
+      if (txHistoryResult) {
+        if (selectedChain === 'ethereum') {
+          const txData = txHistoryResult as { transactions: Array<{
+            hash: string;
+            blockNumber: number;
+            from: string;
+            to: string;
+            value: string;
+            timestamp: number;
+            gas: number;
+            gasPrice: string;
+          }>; lastBlockScanned: number; hasMore: boolean };
+          const transactions = txData.transactions || [];
+          
+          const newTxs = transactions.map(tx => ({
+            hash: tx.hash,
+            blockHeight: tx.blockNumber,
+            from: tx.from,
+            to: tx.to || 'Contract',
+            amount: parseInt(tx.value, 16) / 1e18,
+            fee: (tx.gas * parseInt(tx.gasPrice, 16)) / 1e18,
+            timestamp: new Date(tx.timestamp * 1000),
+            type: tx.from.toLowerCase() === addressInfo.address.toLowerCase() ? 'sent' as const : 'received' as const
+          }));
+          
+          return {
+            ...addressInfo,
+            txCount: addressInfo.txCount + newTxs.length,
+            recentTransactions: [...addressInfo.recentTransactions, ...newTxs],
+            hasMore: txData.hasMore,
+            lastBlockScanned: txData.lastBlockScanned
+          };
+        }
+        
+        // Genesis One mock additional transactions
+        const mockTxs: AddressTransaction[] = Array.from({ length: 5 }, (_, i) => ({
+          hash: `0x${Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join('')}`,
+          blockHeight: (addressInfo.lastBlockScanned || 125800) - i * 10,
+          from: i % 2 === 0 ? addressInfo.address : `5${Array.from({ length: 47 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz123456789'[Math.floor(Math.random() * 58)]).join('')}`,
+          to: i % 2 === 0 ? `5${Array.from({ length: 47 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz123456789'[Math.floor(Math.random() * 58)]).join('')}` : addressInfo.address,
+          amount: Math.random() * 100,
+          fee: Math.random() * 0.001,
+          timestamp: new Date(Date.now() - (addressInfo.recentTransactions.length + i) * 3600000),
+          type: i % 2 === 0 ? 'sent' : 'received'
+        }));
+        
+        return {
+          ...addressInfo,
+          txCount: addressInfo.txCount + mockTxs.length,
+          recentTransactions: [...addressInfo.recentTransactions, ...mockTxs],
+          hasMore: addressInfo.recentTransactions.length < 20,
+          lastBlockScanned: (addressInfo.lastBlockScanned || 125800) - 50
+        };
+      }
+    } catch (err) {
+      console.error('Load more transactions failed:', err);
     }
     
     return null;
@@ -516,6 +593,7 @@ export function useBlockchainData(autoRefresh = true, refreshInterval = 10000): 
     refetch: fetchData,
     searchBlock,
     searchTransaction,
-    searchAddress
+    searchAddress,
+    loadMoreTransactions
   };
 }

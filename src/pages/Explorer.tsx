@@ -24,6 +24,7 @@ import {
 const Explorer = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearching, setIsSearching] = useState(false);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [addressInfo, setAddressInfo] = useState<AddressInfo | null>(null);
   const [selectedBlock, setSelectedBlock] = useState<Block | null>(null);
   const [selectedTx, setSelectedTx] = useState<Transaction | null>(null);
@@ -41,8 +42,34 @@ const Explorer = () => {
     refetch,
     searchBlock,
     searchTransaction,
-    searchAddress
+    searchAddress,
+    loadMoreTransactions
   } = useBlockchainData(true, 10000);
+
+  const handleLoadMore = async () => {
+    if (!addressInfo || isLoadingMore) return;
+    
+    setIsLoadingMore(true);
+    try {
+      const updatedInfo = await loadMoreTransactions(addressInfo);
+      if (updatedInfo) {
+        setAddressInfo(updatedInfo);
+      } else {
+        toast({
+          title: "No more transactions",
+          description: "All available transactions have been loaded.",
+        });
+      }
+    } catch (err) {
+      toast({
+        title: "Failed to load more",
+        description: "Could not load additional transactions.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsLoadingMore(false);
+    }
+  };
 
   const handleSearch = async () => {
     if (!searchQuery.trim()) return;
@@ -551,6 +578,36 @@ const Explorer = () => {
                         </div>
                       ))}
                     </div>
+                    
+                    {/* Load More Button */}
+                    {addressInfo.hasMore && (
+                      <div className="mt-4 text-center">
+                        <Button
+                          variant="outline"
+                          onClick={handleLoadMore}
+                          disabled={isLoadingMore}
+                          className="border-primary/30 hover:bg-primary/10"
+                        >
+                          {isLoadingMore ? (
+                            <>
+                              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                              Loading...
+                            </>
+                          ) : (
+                            <>
+                              <ChevronRight className="w-4 h-4 mr-2" />
+                              Load More Transactions
+                            </>
+                          )}
+                        </Button>
+                      </div>
+                    )}
+                    
+                    {!addressInfo.hasMore && addressInfo.recentTransactions.length > 0 && (
+                      <p className="mt-4 text-center text-sm text-muted-foreground">
+                        All transactions loaded ({addressInfo.recentTransactions.length} total)
+                      </p>
+                    )}
                   </div>
                 )}
               </div>
