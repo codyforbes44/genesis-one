@@ -206,7 +206,7 @@ export function useBlockchainData(autoRefresh = true, refreshInterval = 10000): 
   const [networkStats, setNetworkStats] = useState<NetworkStats | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [selectedChain, setSelectedChain] = useState<ChainType>('ethereum');
+  const [selectedChain, setSelectedChain] = useState<ChainType>('genesis');
 
   const chainConfig = CHAIN_CONFIGS[selectedChain];
 
