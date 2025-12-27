@@ -37,6 +37,7 @@ import Community from "./pages/Community";
 import Referrals from "./pages/Referrals";
 import Dashboard from "./pages/Dashboard";
 import Faucet from "./pages/Faucet";
+import Explorer from "./pages/Explorer";
 import NotFound from "./pages/NotFound";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 import { PWAInstallPrompt } from "./components/PWAInstallPrompt";
@@ -65,6 +66,7 @@ const App = () => (
           <Route path="/" element={<BlockchainHome />} />
           <Route path="/whitepaper" element={<Whitepaper />} />
           <Route path="/faucet" element={<Faucet />} />
+          <Route path="/explorer" element={<Explorer />} />
           
           {/* Legacy investor portal (accessible via /portal) */}
           <Route path="/portal" element={<Home />} />
