@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { ChainType, CHAIN_CONFIGS, OFFLINE_CHAINS } from "@/hooks/useBlockchainData";
-import { Check, Zap, Globe, Wifi, WifiOff, Loader2, Activity, Clock, AlertTriangle } from "lucide-react";
+import { Check, Zap, Globe, Wifi, WifiOff, Loader2, Activity, Clock, AlertTriangle, Hexagon, Layers, Circle, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -23,11 +23,19 @@ interface ChainSelectorProps {
 
 const chainIcons: Record<ChainType, React.ReactNode> = {
   ethereum: <Globe className="w-5 h-5" />,
+  polygon: <Hexagon className="w-5 h-5" />,
+  arbitrum: <Layers className="w-5 h-5" />,
+  base: <Circle className="w-5 h-5" />,
+  solana: <Sun className="w-5 h-5" />,
   genesis: <Zap className="w-5 h-5" />
 };
 
 const chainDescriptions: Record<ChainType, string> = {
   ethereum: "Mainnet",
+  polygon: "PoS L2",
+  arbitrum: "L2 Rollup",
+  base: "Coinbase L2",
+  solana: "Mainnet",
   genesis: "Testnet"
 };
 
@@ -45,7 +53,6 @@ function NetworkHealthIndicator({
   if (!isActive) return null;
 
   const hasError = !!error;
-  const isConnected = health?.isConnected ?? !hasError;
   const isSyncing = health?.isSyncing ?? false;
 
   return (
@@ -146,7 +153,7 @@ export function ChainSelector({
   return (
     <TooltipProvider>
       <div className="flex flex-col items-center gap-4">
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+        <div className="flex flex-wrap items-center justify-center gap-3">
           {chains.map((chain) => {
             const isActive = selectedChain === chain.id;
             const isOffline = OFFLINE_CHAINS.has(chain.id);
@@ -157,8 +164,8 @@ export function ChainSelector({
                 onClick={() => !isLoading && !isOffline && onChainChange(chain.id)}
                 disabled={isLoading || isOffline}
                 className={cn(
-                  "relative flex items-center gap-3 px-6 py-4 rounded-xl border-2 transition-all duration-300",
-                  "min-w-[200px] group",
+                  "relative flex items-center gap-2 px-4 py-3 rounded-xl border-2 transition-all duration-300",
+                  "min-w-[140px] group",
                   isActive
                     ? "border-transparent shadow-lg"
                     : "border-border/50 bg-card/50 hover:border-primary/30 hover:bg-card/80",
@@ -190,7 +197,7 @@ export function ChainSelector({
                 {/* Chain icon with color */}
                 <div 
                   className={cn(
-                    "flex items-center justify-center w-10 h-10 rounded-lg transition-all duration-300",
+                    "flex items-center justify-center w-8 h-8 rounded-lg transition-all duration-300",
                     isOffline 
                       ? "bg-muted text-muted-foreground"
                       : isActive 
@@ -208,7 +215,7 @@ export function ChainSelector({
                 {/* Chain info */}
                 <div className="flex flex-col items-start text-left">
                   <span className={cn(
-                    "font-semibold transition-colors duration-300",
+                    "font-semibold text-sm transition-colors duration-300",
                     isOffline
                       ? "text-muted-foreground"
                       : isActive 
@@ -234,25 +241,25 @@ export function ChainSelector({
                 {/* Active indicator */}
                 {isActive && !isOffline && (
                   <motion.div
-                    className="absolute -top-1 -right-1 flex items-center justify-center w-6 h-6 rounded-full text-white shadow-lg"
+                    className="absolute -top-1 -right-1 flex items-center justify-center w-5 h-5 rounded-full text-white shadow-lg"
                     style={{ backgroundColor: chain.color }}
                     initial={{ scale: 0, rotate: -180 }}
                     animate={{ scale: 1, rotate: 0 }}
                     transition={{ type: "spring", stiffness: 500, damping: 25 }}
                   >
-                    <Check className="w-3.5 h-3.5" strokeWidth={3} />
+                    <Check className="w-3 h-3" strokeWidth={3} />
                   </motion.div>
                 )}
 
                 {/* Offline indicator */}
                 {isOffline && (
                   <motion.div
-                    className="absolute -top-1 -right-1 flex items-center justify-center w-6 h-6 rounded-full bg-destructive text-destructive-foreground shadow-lg"
+                    className="absolute -top-1 -right-1 flex items-center justify-center w-5 h-5 rounded-full bg-destructive text-destructive-foreground shadow-lg"
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
                     transition={{ type: "spring", stiffness: 500, damping: 25 }}
                   >
-                    <AlertTriangle className="w-3.5 h-3.5" strokeWidth={2.5} />
+                    <AlertTriangle className="w-3 h-3" strokeWidth={2.5} />
                   </motion.div>
                 )}
 
@@ -277,7 +284,7 @@ export function ChainSelector({
                     {button}
                   </TooltipTrigger>
                   <TooltipContent side="bottom" className="max-w-[200px]">
-                    <p className="text-sm">{chain.name} testnet is currently offline. Try Ethereum instead.</p>
+                    <p className="text-sm">{chain.name} testnet is currently offline. Try another chain.</p>
                   </TooltipContent>
                 </Tooltip>
               );

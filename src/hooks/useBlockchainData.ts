@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 
-export type ChainType = 'ethereum' | 'genesis';
+export type ChainType = 'ethereum' | 'genesis' | 'polygon' | 'arbitrum' | 'base' | 'solana';
 
 export interface ChainConfig {
   id: ChainType;
@@ -11,6 +11,7 @@ export interface ChainConfig {
   addressLength: number;
   explorerUrl?: string;
   color: string;
+  isEvm?: boolean;
 }
 
 export const CHAIN_CONFIGS: Record<ChainType, ChainConfig> = {
@@ -21,7 +22,48 @@ export const CHAIN_CONFIGS: Record<ChainType, ChainConfig> = {
     addressPrefix: '0x',
     addressLength: 42,
     explorerUrl: 'https://etherscan.io',
-    color: '#627EEA'
+    color: '#627EEA',
+    isEvm: true
+  },
+  polygon: {
+    id: 'polygon',
+    name: 'Polygon',
+    symbol: 'MATIC',
+    addressPrefix: '0x',
+    addressLength: 42,
+    explorerUrl: 'https://polygonscan.com',
+    color: '#8247E5',
+    isEvm: true
+  },
+  arbitrum: {
+    id: 'arbitrum',
+    name: 'Arbitrum',
+    symbol: 'ETH',
+    addressPrefix: '0x',
+    addressLength: 42,
+    explorerUrl: 'https://arbiscan.io',
+    color: '#28A0F0',
+    isEvm: true
+  },
+  base: {
+    id: 'base',
+    name: 'Base',
+    symbol: 'ETH',
+    addressPrefix: '0x',
+    addressLength: 42,
+    explorerUrl: 'https://basescan.org',
+    color: '#0052FF',
+    isEvm: true
+  },
+  solana: {
+    id: 'solana',
+    name: 'Solana',
+    symbol: 'SOL',
+    addressPrefix: '',
+    addressLength: 44,
+    explorerUrl: 'https://explorer.solana.com',
+    color: '#9945FF',
+    isEvm: false
   },
   genesis: {
     id: 'genesis',
@@ -30,7 +72,8 @@ export const CHAIN_CONFIGS: Record<ChainType, ChainConfig> = {
     addressPrefix: '5',
     addressLength: 48,
     explorerUrl: 'https://explorer.genesisone.org',
-    color: '#00D4AA'
+    color: '#00D4AA',
+    isEvm: false
   }
 };
 
@@ -92,7 +135,8 @@ export interface NetworkStats {
   peerCount: number;
   isSyncing: boolean;
   chainId?: number;
-  timestamp?: number; // Latest block timestamp in seconds
+  timestamp?: number;
+  tps?: number; // For Solana
 }
 
 interface UseBlockchainDataReturn {
@@ -123,8 +167,13 @@ const weiToEther = (wei: string | number): number => {
   return weiNum / 1e18;
 };
 
-// Parse Ethereum block
-const parseEthBlock = (blockData: {
+// Lamports to SOL conversion
+const lamportsToSol = (lamports: number): number => {
+  return lamports / 1e9;
+};
+
+// Parse EVM block (works for Ethereum, Polygon, Arbitrum, Base)
+const parseEvmBlock = (blockData: {
   number: number;
   hash: string;
   timestamp: number;
@@ -143,11 +192,31 @@ const parseEthBlock = (blockData: {
     txCount: blockData.txCount,
     miner: blockData.miner,
     size: blockData.size,
-    reward: 2, // Approximate ETH block reward post-merge
+    reward: 2,
     parentHash: blockData.parentHash,
     gasUsed: blockData.gasUsed,
     gasLimit: blockData.gasLimit,
     baseFeePerGas: blockData.baseFeePerGas || undefined
+  };
+};
+
+// Parse Solana block
+const parseSolanaBlock = (blockData: {
+  slot: number;
+  blockhash: string;
+  blockTime: number | null;
+  transactions: unknown[];
+  parentSlot: number;
+}): Block => {
+  return {
+    height: blockData.slot,
+    hash: blockData.blockhash,
+    timestamp: blockData.blockTime ? new Date(blockData.blockTime * 1000) : new Date(),
+    txCount: blockData.transactions?.length || 0,
+    miner: 'Solana Validator',
+    size: 0,
+    reward: 0,
+    parentHash: blockData.parentSlot?.toString()
   };
 };
 
@@ -175,8 +244,8 @@ const parseGenesisBlock = (blockData: unknown, blockNum: number, hash: string): 
   };
 };
 
-// Parse Ethereum transaction
-const parseEthTransaction = (tx: {
+// Parse EVM transaction (works for Ethereum, Polygon, Arbitrum, Base)
+const parseEvmTransaction = (tx: {
   hash: string;
   blockNumber: number;
   timestamp: number;
@@ -196,12 +265,45 @@ const parseEthTransaction = (tx: {
     timestamp: new Date(tx.timestamp * 1000),
     status: 'confirmed',
     gas: tx.gas,
-    gasPrice: hexToNumber(tx.gasPrice) / 1e9 // in Gwei
+    gasPrice: hexToNumber(tx.gasPrice) / 1e9
+  };
+};
+
+// Parse Solana transaction
+const parseSolanaTransaction = (tx: {
+  signature: string;
+  slot: number;
+  blockTime: number | null;
+  meta: {
+    fee: number;
+    preBalances: number[];
+    postBalances: number[];
+  } | null;
+}): Transaction => {
+  const fee = tx.meta?.fee || 0;
+  const preBalance = tx.meta?.preBalances?.[0] || 0;
+  const postBalance = tx.meta?.postBalances?.[0] || 0;
+  const amount = Math.abs(preBalance - postBalance - fee);
+  
+  return {
+    hash: tx.signature,
+    blockHeight: tx.slot,
+    from: 'Solana Account',
+    to: 'Solana Account',
+    amount: lamportsToSol(amount),
+    fee: lamportsToSol(fee),
+    timestamp: tx.blockTime ? new Date(tx.blockTime * 1000) : new Date(),
+    status: 'confirmed'
   };
 };
 
 // Track which chains are known to be offline
 export const OFFLINE_CHAINS: Set<ChainType> = new Set(['genesis']);
+
+// Check if chain is EVM-compatible
+const isEvmChain = (chain: ChainType): boolean => {
+  return CHAIN_CONFIGS[chain].isEvm === true;
+};
 
 export function useBlockchainData(autoRefresh = true, refreshInterval = 10000): UseBlockchainDataReturn {
   const [blocks, setBlocks] = useState<Block[]>([]);
@@ -224,7 +326,7 @@ export function useBlockchainData(autoRefresh = true, refreshInterval = 10000): 
     return data.data;
   }, [selectedChain]);
 
-  const fetchEthereumData = useCallback(async () => {
+  const fetchEvmData = useCallback(async () => {
     // Fetch network stats and recent blocks in parallel
     const [statsResult, blocksResult, txResult] = await Promise.allSettled([
       queryBlockchain('getNetworkStats'),
@@ -243,10 +345,10 @@ export function useBlockchainData(autoRefresh = true, refreshInterval = 10000): 
       
       setNetworkStats({
         latestBlockHeight: stats.latestBlockNumber,
-        totalTransactions: '2.5B+',
-        avgBlockTime: '12s',
+        totalTransactions: selectedChain === 'ethereum' ? '2.5B+' : '1B+',
+        avgBlockTime: selectedChain === 'arbitrum' ? '0.25s' : selectedChain === 'polygon' ? '2s' : '12s',
         gasPrice: stats.gasPriceGwei,
-        peerCount: 0, // Not available via standard RPC
+        peerCount: 0,
         isSyncing: false,
         chainId: stats.chainId,
         timestamp: stats.timestamp
@@ -255,19 +357,18 @@ export function useBlockchainData(autoRefresh = true, refreshInterval = 10000): 
 
     // Process blocks
     if (blocksResult.status === 'fulfilled' && Array.isArray(blocksResult.value)) {
-      const parsedBlocks = blocksResult.value.map(parseEthBlock);
+      const parsedBlocks = blocksResult.value.map(parseEvmBlock);
       setBlocks(parsedBlocks);
     }
 
     // Process transactions
     if (txResult.status === 'fulfilled' && Array.isArray(txResult.value)) {
-      const parsedTxs = txResult.value.map(parseEthTransaction);
+      const parsedTxs = txResult.value.map(parseEvmTransaction);
       setTransactions(parsedTxs);
     }
-  }, [queryBlockchain]);
+  }, [queryBlockchain, selectedChain]);
 
-  const fetchGenesisData = useCallback(async () => {
-    // Fetch network stats and recent blocks in parallel
+  const fetchSolanaData = useCallback(async () => {
     const [statsResult, blocksResult, txResult] = await Promise.allSettled([
       queryBlockchain('getNetworkStats'),
       queryBlockchain('getRecentBlocks', { count: 10 }),
@@ -275,6 +376,45 @@ export function useBlockchainData(autoRefresh = true, refreshInterval = 10000): 
     ]);
 
     // Process network stats
+    if (statsResult.status === 'fulfilled' && statsResult.value) {
+      const stats = statsResult.value as {
+        slot: number;
+        epoch: number;
+        tps?: number;
+        blockTime?: number;
+      };
+      
+      setNetworkStats({
+        latestBlockHeight: stats.slot,
+        totalTransactions: '300B+',
+        avgBlockTime: '0.4s',
+        peerCount: 0,
+        isSyncing: false,
+        tps: stats.tps,
+        timestamp: stats.blockTime
+      });
+    }
+
+    // Process blocks (slots)
+    if (blocksResult.status === 'fulfilled' && Array.isArray(blocksResult.value)) {
+      const parsedBlocks = blocksResult.value.map(parseSolanaBlock);
+      setBlocks(parsedBlocks);
+    }
+
+    // Process transactions
+    if (txResult.status === 'fulfilled' && Array.isArray(txResult.value)) {
+      const parsedTxs = txResult.value.map(parseSolanaTransaction);
+      setTransactions(parsedTxs);
+    }
+  }, [queryBlockchain]);
+
+  const fetchGenesisData = useCallback(async () => {
+    const [statsResult, blocksResult, txResult] = await Promise.allSettled([
+      queryBlockchain('getNetworkStats'),
+      queryBlockchain('getRecentBlocks', { count: 10 }),
+      queryBlockchain('getRecentTransactions', { count: 15 })
+    ]);
+
     if (statsResult.status === 'fulfilled' && statsResult.value) {
       const stats = statsResult.value as {
         latestBlock?: { number?: string };
@@ -289,11 +429,10 @@ export function useBlockchainData(autoRefresh = true, refreshInterval = 10000): 
         networkHashrate: '125 TH/s',
         peerCount: stats.health?.peers || (stats.peers as unknown[])?.length || 0,
         isSyncing: stats.health?.isSyncing || false,
-        timestamp: Math.floor(Date.now() / 1000) // Current time as fallback for Genesis
+        timestamp: Math.floor(Date.now() / 1000)
       });
     }
 
-    // Process blocks
     if (blocksResult.status === 'fulfilled' && Array.isArray(blocksResult.value)) {
       const parsedBlocks = blocksResult.value.map((b: { number: number; hash: string }) => 
         parseGenesisBlock(b, b.number, b.hash)
@@ -301,7 +440,6 @@ export function useBlockchainData(autoRefresh = true, refreshInterval = 10000): 
       setBlocks(parsedBlocks);
     }
 
-    // Process transactions
     if (txResult.status === 'fulfilled' && Array.isArray(txResult.value)) {
       const parsedTxs: Transaction[] = txResult.value.map((tx: {
         blockNumber: number;
@@ -325,8 +463,10 @@ export function useBlockchainData(autoRefresh = true, refreshInterval = 10000): 
     try {
       setError(null);
       
-      if (selectedChain === 'ethereum') {
-        await fetchEthereumData();
+      if (isEvmChain(selectedChain)) {
+        await fetchEvmData();
+      } else if (selectedChain === 'solana') {
+        await fetchSolanaData();
       } else {
         await fetchGenesisData();
       }
@@ -334,43 +474,58 @@ export function useBlockchainData(autoRefresh = true, refreshInterval = 10000): 
     } catch (err) {
       console.error('Failed to fetch blockchain data:', err);
       setError(err instanceof Error ? err.message : 'Failed to fetch data');
-      
-      // Fall back to mock data on error
       generateMockData();
     } finally {
       setIsLoading(false);
     }
-  }, [selectedChain, fetchEthereumData, fetchGenesisData]);
+  }, [selectedChain, fetchEvmData, fetchSolanaData, fetchGenesisData]);
 
   const generateMockData = useCallback(() => {
-    const isEth = selectedChain === 'ethereum';
-    const baseHeight = isEth ? 21500000 + Math.floor(Date.now() / 12000) % 1000 : 125847 + Math.floor(Date.now() / 10000) % 1000;
+    const config = CHAIN_CONFIGS[selectedChain];
+    const isEvm = isEvmChain(selectedChain);
+    const isSolana = selectedChain === 'solana';
+    
+    const baseHeight = isEvm 
+      ? 21500000 + Math.floor(Date.now() / 12000) % 1000 
+      : isSolana 
+        ? 280000000 + Math.floor(Date.now() / 400) % 1000
+        : 125847 + Math.floor(Date.now() / 10000) % 1000;
     
     const mockBlocks: Block[] = Array.from({ length: 10 }, (_, i) => ({
       height: baseHeight - i,
-      hash: `0x${Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join('')}`,
-      timestamp: new Date(Date.now() - i * (isEth ? 12000 : 10000)),
-      txCount: Math.floor(Math.random() * (isEth ? 200 : 50)) + 1,
-      miner: isEth 
+      hash: isSolana
+        ? Array.from({ length: 44 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz123456789'[Math.floor(Math.random() * 58)]).join('')
+        : `0x${Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join('')}`,
+      timestamp: new Date(Date.now() - i * (isEvm ? 12000 : isSolana ? 400 : 10000)),
+      txCount: Math.floor(Math.random() * (isEvm ? 200 : isSolana ? 2000 : 50)) + 1,
+      miner: isEvm 
         ? `0x${Array.from({ length: 40 }, () => Math.floor(Math.random() * 16).toString(16)).join('')}`
-        : `5${Array.from({ length: 47 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz123456789'[Math.floor(Math.random() * 58)]).join('')}`,
-      size: Math.floor(Math.random() * (isEth ? 100000 : 50000)) + 10000,
-      reward: isEth ? 2 : 50,
-      gasUsed: isEth ? Math.floor(Math.random() * 15000000) : undefined,
-      gasLimit: isEth ? 30000000 : undefined
+        : isSolana
+          ? 'Solana Validator'
+          : `5${Array.from({ length: 47 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz123456789'[Math.floor(Math.random() * 58)]).join('')}`,
+      size: Math.floor(Math.random() * (isEvm ? 100000 : 50000)) + 10000,
+      reward: isEvm ? 2 : isSolana ? 0 : 50,
+      gasUsed: isEvm ? Math.floor(Math.random() * 15000000) : undefined,
+      gasLimit: isEvm ? 30000000 : undefined
     }));
 
     const mockTxs: Transaction[] = Array.from({ length: 15 }, (_, i) => ({
-      hash: `0x${Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join('')}`,
+      hash: isSolana
+        ? Array.from({ length: 88 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz123456789'[Math.floor(Math.random() * 58)]).join('')
+        : `0x${Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join('')}`,
       blockHeight: baseHeight - Math.floor(Math.random() * 10),
-      from: isEth
+      from: isEvm
         ? `0x${Array.from({ length: 40 }, () => Math.floor(Math.random() * 16).toString(16)).join('')}`
-        : `5${Array.from({ length: 47 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz123456789'[Math.floor(Math.random() * 58)]).join('')}`,
-      to: isEth
+        : isSolana
+          ? Array.from({ length: 44 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz123456789'[Math.floor(Math.random() * 58)]).join('')
+          : `5${Array.from({ length: 47 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz123456789'[Math.floor(Math.random() * 58)]).join('')}`,
+      to: isEvm
         ? `0x${Array.from({ length: 40 }, () => Math.floor(Math.random() * 16).toString(16)).join('')}`
-        : `5${Array.from({ length: 47 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz123456789'[Math.floor(Math.random() * 58)]).join('')}`,
-      amount: isEth ? Math.random() * 10 : Math.random() * 1000,
-      fee: isEth ? Math.random() * 0.01 : Math.random() * 0.001,
+        : isSolana
+          ? Array.from({ length: 44 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz123456789'[Math.floor(Math.random() * 58)]).join('')
+          : `5${Array.from({ length: 47 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz123456789'[Math.floor(Math.random() * 58)]).join('')}`,
+      amount: isEvm ? Math.random() * 10 : isSolana ? Math.random() * 100 : Math.random() * 1000,
+      fee: isEvm ? Math.random() * 0.01 : isSolana ? Math.random() * 0.001 : Math.random() * 0.001,
       timestamp: new Date(Date.now() - i * Math.random() * 60000),
       status: Math.random() > 0.1 ? 'confirmed' : 'pending'
     }));
@@ -379,13 +534,14 @@ export function useBlockchainData(autoRefresh = true, refreshInterval = 10000): 
     setTransactions(mockTxs);
     setNetworkStats({
       latestBlockHeight: baseHeight,
-      totalTransactions: isEth ? '2.5B+' : '1.2M+',
-      avgBlockTime: isEth ? '12s' : '10.2s',
-      networkHashrate: isEth ? undefined : '125 TH/s',
-      gasPrice: isEth ? Math.floor(Math.random() * 50) + 10 : undefined,
-      peerCount: isEth ? 0 : 24,
+      totalTransactions: isEvm ? '2.5B+' : isSolana ? '300B+' : '1.2M+',
+      avgBlockTime: isEvm ? '12s' : isSolana ? '0.4s' : '10.2s',
+      networkHashrate: isEvm || isSolana ? undefined : '125 TH/s',
+      gasPrice: isEvm ? Math.floor(Math.random() * 50) + 10 : undefined,
+      peerCount: isEvm ? 0 : isSolana ? 0 : 24,
       isSyncing: false,
-      chainId: isEth ? 1 : undefined
+      chainId: isEvm ? 1 : undefined,
+      tps: isSolana ? Math.floor(Math.random() * 3000) + 1000 : undefined
     });
   }, [selectedChain]);
 
@@ -404,8 +560,11 @@ export function useBlockchainData(autoRefresh = true, refreshInterval = 10000): 
       const result = await queryBlockchain('getBlock', { blockNumber: blockNum });
       
       if (result) {
-        if (selectedChain === 'ethereum') {
-          return parseEthBlock(result as Parameters<typeof parseEthBlock>[0]);
+        if (isEvmChain(selectedChain)) {
+          return parseEvmBlock(result as Parameters<typeof parseEvmBlock>[0]);
+        }
+        if (selectedChain === 'solana') {
+          return parseSolanaBlock(result as Parameters<typeof parseSolanaBlock>[0]);
         }
         return parseGenesisBlock(result, blockNum, (result as { hash?: string }).hash || '');
       }
@@ -420,8 +579,11 @@ export function useBlockchainData(autoRefresh = true, refreshInterval = 10000): 
     try {
       const result = await queryBlockchain('getTransaction', { hash });
       if (result) {
-        if (selectedChain === 'ethereum') {
-          return parseEthTransaction(result as Parameters<typeof parseEthTransaction>[0]);
+        if (isEvmChain(selectedChain)) {
+          return parseEvmTransaction(result as Parameters<typeof parseEvmTransaction>[0]);
+        }
+        if (selectedChain === 'solana') {
+          return parseSolanaTransaction(result as Parameters<typeof parseSolanaTransaction>[0]);
         }
         return result as Transaction;
       }
@@ -434,7 +596,6 @@ export function useBlockchainData(autoRefresh = true, refreshInterval = 10000): 
 
   const searchAddress = useCallback(async (address: string): Promise<AddressInfo | null> => {
     try {
-      // Fetch balance and transaction history in parallel
       const [balanceResult, txHistoryResult] = await Promise.allSettled([
         queryBlockchain('getBalance', { address }),
         queryBlockchain('getAddressTransactions', { address, count: 10 })
@@ -444,7 +605,7 @@ export function useBlockchainData(autoRefresh = true, refreshInterval = 10000): 
       const txHistory = txHistoryResult.status === 'fulfilled' ? txHistoryResult.value : { transactions: [], lastBlockScanned: 0, hasMore: false };
       
       if (balance || txHistory) {
-        if (selectedChain === 'ethereum') {
+        if (isEvmChain(selectedChain)) {
           const ethBalance = balance as { ether: number } | null;
           const txData = txHistory as { transactions: Array<{
             hash: string;
@@ -479,8 +640,20 @@ export function useBlockchainData(autoRefresh = true, refreshInterval = 10000): 
           };
         }
         
+        if (selectedChain === 'solana') {
+          const solBalance = balance as { sol: number } | null;
+          return {
+            address,
+            balance: solBalance?.sol || 0,
+            txCount: 0,
+            firstSeen: new Date(),
+            lastSeen: new Date(),
+            recentTransactions: [],
+            hasMore: false
+          };
+        }
+        
         const balanceData = balance as { free?: string; total?: string } | null;
-        // For Genesis One, generate mock transaction history for now
         const mockTxs: AddressTransaction[] = Array.from({ length: 5 }, (_, i) => ({
           hash: `0x${Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join('')}`,
           blockHeight: 125847 - i * 10,
@@ -519,7 +692,7 @@ export function useBlockchainData(autoRefresh = true, refreshInterval = 10000): 
       });
       
       if (txHistoryResult) {
-        if (selectedChain === 'ethereum') {
+        if (isEvmChain(selectedChain)) {
           const txData = txHistoryResult as { transactions: Array<{
             hash: string;
             blockNumber: number;
