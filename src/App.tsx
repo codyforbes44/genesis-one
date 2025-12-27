@@ -36,6 +36,7 @@ import Apply from "./pages/Apply";
 import Community from "./pages/Community";
 import Referrals from "./pages/Referrals";
 import Dashboard from "./pages/Dashboard";
+import Faucet from "./pages/Faucet";
 import NotFound from "./pages/NotFound";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 import { PWAInstallPrompt } from "./components/PWAInstallPrompt";
@@ -63,6 +64,7 @@ const App = () => (
           {/* New blockchain landing page */}
           <Route path="/" element={<BlockchainHome />} />
           <Route path="/whitepaper" element={<Whitepaper />} />
+          <Route path="/faucet" element={<Faucet />} />
           
           {/* Legacy investor portal (accessible via /portal) */}
           <Route path="/portal" element={<Home />} />
