@@ -295,6 +295,18 @@ const Explorer = () => {
               <span>•</span>
               <button 
                 onClick={() => { 
+                  const sampleTx = transactions[0]?.hash || (selectedChain === 'ethereum' 
+                    ? "0x88df016429689c079f3b2f6ad39fa052532c56795b733da78a91ebe6a713944b"
+                    : "0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef");
+                  setSearchQuery(sampleTx);
+                }}
+                className="text-primary hover:underline"
+              >
+                Sample Transaction
+              </button>
+              <span>•</span>
+              <button 
+                onClick={() => { 
                   setSearchQuery(selectedChain === 'ethereum' 
                     ? "0x742d35Cc6634C0532925a3b844Bc9e7595f8fE04" 
                     : "5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY"); 
