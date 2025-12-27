@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import {
   AreaChart,
   Area,
@@ -92,6 +92,7 @@ const generateSupplyGrowthData = () => {
   return data;
 };
 
+// Memoize data generation at module level to prevent recalculation
 const emissionData = generateEmissionData();
 const supplyGrowthData = generateSupplyGrowthData();
 
