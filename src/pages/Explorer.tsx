@@ -585,6 +585,7 @@ const Explorer = () => {
               lastBlockTime={networkStats?.timestamp || null}
               expectedBlockTime={selectedChain === 'ethereum' ? 12 : 6}
               chain={selectedChain}
+              chainColor={chainConfig.color}
             />
             <GasTracker 
               gasPrice={networkStats?.gasPrice || null}
