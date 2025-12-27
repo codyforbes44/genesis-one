@@ -25,29 +25,37 @@ import { QuickStats } from "@/components/dashboard/QuickStats";
 import { PortfolioChart } from "@/components/dashboard/PortfolioChart";
 import { ActivityFeed } from "@/components/dashboard/ActivityFeed";
 import { UpcomingDeals } from "@/components/dashboard/UpcomingDeals";
+import { useSession } from "@/hooks/useSession";
+import type { Tables } from "@/integrations/supabase/types";
+
+type Profile = Tables<"profiles">;
+type UserRewards = Tables<"user_rewards">;
+type ApplicationStage = Tables<"application_stages">;
 
 const Dashboard = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const [userId, setUserId] = useState<string | null>(null);
-  const [profile, setProfile] = useState<any>(null);
-  const [rewards, setRewards] = useState<any>(null);
-  const [applicationStatus, setApplicationStatus] = useState<any>(null);
+  const { userId, loading: sessionLoading } = useSession();
+  
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [rewards, setRewards] = useState<UserRewards | null>(null);
+  const [applicationStatus, setApplicationStatus] = useState<ApplicationStage | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const [retryCount, setRetryCount] = useState(0);
 
-  useLoadingAnnounce(loading, "Loading dashboard data", "Dashboard loaded successfully");
+  const isLoading = sessionLoading || loading;
+  useLoadingAnnounce(isLoading, "Loading dashboard data", "Dashboard loaded successfully");
 
-  const loadDashboardData = useCallback(async (userId: string) => {
+  const loadDashboardData = useCallback(async (uid: string) => {
     try {
       setLoading(true);
       setError(null);
 
       const [profileRes, rewardsRes, applicationRes] = await Promise.all([
-        supabase.from("profiles").select("*").eq("user_id", userId).single(),
-        supabase.from("user_rewards").select("*").eq("user_id", userId).single(),
-        supabase.from("application_stages").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+        supabase.from("profiles").select("*").eq("user_id", uid).single(),
+        supabase.from("user_rewards").select("*").eq("user_id", uid).single(),
+        supabase.from("application_stages").select("*").eq("user_id", uid).order("created_at", { ascending: false }).limit(1).maybeSingle(),
       ]);
 
       if (profileRes.error && profileRes.error.code !== 'PGRST116') throw profileRes.error;
@@ -57,11 +65,10 @@ const Dashboard = () => {
       setProfile(profileRes.data);
       setRewards(rewardsRes.data);
       setApplicationStatus(applicationRes.data);
-      setUserId(userId);
       setRetryCount(0);
-    } catch (err: any) {
+    } catch (err) {
       console.error("Error loading dashboard:", err);
-      setError(err);
+      setError(err instanceof Error ? err : new Error("Failed to load dashboard"));
       toast({
         title: "Error",
         description: "Failed to load dashboard data",
@@ -73,26 +80,22 @@ const Dashboard = () => {
   }, [toast]);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session?.user) {
-        loadDashboardData(session.user.id);
-      }
-    });
-  }, [loadDashboardData]);
+    if (userId) {
+      loadDashboardData(userId);
+    }
+  }, [userId, loadDashboardData]);
 
   const handleRetry = useCallback(() => {
     setRetryCount(prev => prev + 1);
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session?.user) {
-        loadDashboardData(session.user.id);
-      }
-    });
-  }, [loadDashboardData]);
+    if (userId) {
+      loadDashboardData(userId);
+    }
+  }, [userId, loadDashboardData]);
 
   const currentStage = applicationStatus?.current_stage || 0;
   const applicationProgress = (currentStage / 4) * 100;
 
-  if (loading) {
+  if (isLoading) {
     return (
       <MemberLayout title="Dashboard" description="Your Genesis account overview">
         <div className="max-w-7xl mx-auto">

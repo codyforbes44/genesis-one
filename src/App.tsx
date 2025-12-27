@@ -74,12 +74,12 @@ const App = () => (
           <Route path="/membership" element={<Membership />} />
           <Route path="/network" element={<Network />} />
           <Route path="/grok" element={<Grok />} />
-          <Route path="/launchpad" element={<Launchpad />} />
+          <Route path="/launchpad" element={<ProtectedRoute><Launchpad /></ProtectedRoute>} />
           <Route path="/swap" element={<Swap />} />
-          <Route path="/trade" element={<Trade />} />
+          <Route path="/trade" element={<ProtectedRoute><Trade /></ProtectedRoute>} />
           <Route path="/analyze" element={<Analyze />} />
-          <Route path="/wallet" element={<Wallet />} />
-          <Route path="/rewards" element={<Rewards />} />
+          <Route path="/wallet" element={<ProtectedRoute><Wallet /></ProtectedRoute>} />
+          <Route path="/rewards" element={<ProtectedRoute><Rewards /></ProtectedRoute>} />
           <Route path="/discover" element={<Discover />} />
           <Route path="/library" element={<Library />} />
           <Route path="/insights" element={<Insights />} />
@@ -88,17 +88,14 @@ const App = () => (
           <Route path="/documentation" element={<Documentation />} />
           <Route path="/code-repository" element={<CodeRepository />} />
           <Route path="/security" element={<Security />} />
-          <Route path="/privacy" element={<PrivacyPolicy />} />
-          <Route path="/terms" element={<TermsOfService />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+          <Route path="/terms-of-service" element={<TermsOfService />} />
           <Route path="/code-of-conduct" element={<CodeOfConduct />} />
           <Route path="/comparison" element={<Comparison />} />
           <Route path="/apply" element={<ProtectedRoute><Apply /></ProtectedRoute>} />
           <Route path="/community" element={<Community />} />
           <Route path="/referrals" element={<ProtectedRoute><Referrals /></ProtectedRoute>} />
           <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-          <Route path="/wallet" element={<ProtectedRoute><Wallet /></ProtectedRoute>} />
-          <Route path="/trade" element={<ProtectedRoute><Trade /></ProtectedRoute>} />
-          <Route path="/rewards" element={<ProtectedRoute><Rewards /></ProtectedRoute>} />
           <Route path="/auth" element={<Auth />} />
           <Route path="/admin/*" element={<ProtectedRoute><Admin /></ProtectedRoute>} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

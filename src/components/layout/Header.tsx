@@ -38,11 +38,12 @@ import {
   resourcesNavItems,
   mobileNavCategories,
 } from "@/config/navigation";
+import type { User } from "@supabase/supabase-js";
 
 export const Header = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<User | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
