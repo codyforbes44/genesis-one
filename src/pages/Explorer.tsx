@@ -12,6 +12,7 @@ import { GasTracker } from "@/components/explorer/GasTracker";
 import { ChainSelector } from "@/components/explorer/ChainSelector";
 import { NetworkLatencyIndicator } from "@/components/explorer/NetworkLatencyIndicator";
 import { ExplorerSearchBar } from "@/components/explorer/ExplorerSearchBar";
+import { SEO, webPageSchema } from "@/components/SEO";
 import { BlockDetails } from "@/components/explorer/BlockDetails";
 import { TransactionDetails } from "@/components/explorer/TransactionDetails";
 import { AddressDetails } from "@/components/explorer/AddressDetails";
@@ -150,6 +151,13 @@ const Explorer = () => {
 
   return (
     <MainLayout showParticles>
+      <SEO
+        title="Block Explorer — Multi-Chain Search"
+        description="Search blocks, transactions, and addresses across Ethereum, Genesis One, and other chains. Real-time network stats and gas tracking."
+        keywords="block explorer, blockchain search, transaction tracker, ethereum explorer, multi-chain"
+        canonicalUrl="https://genesis-one.io/explorer"
+        structuredData={webPageSchema("Block Explorer", "Multi-chain blockchain explorer", "https://genesis-one.io/explorer")}
+      />
       <div className="pt-16 pb-20">
         <div className="container mx-auto px-4">
           {/* Header */}

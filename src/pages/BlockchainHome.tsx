@@ -8,10 +8,19 @@ import { GetInvolved } from '@/components/blockchain/GetInvolved';
 import { BlockchainFooter } from '@/components/blockchain/BlockchainFooter';
 import { ScrollToTop } from '@/components/blockchain/ScrollToTop';
 import { PageLoader } from '@/components/blockchain/PageLoader';
+import { SEO, organizationSchema } from '@/components/SEO';
 
 const BlockchainHome = () => {
   return (
     <div className="min-h-screen bg-background relative">
+      <SEO
+        title="Genesis One — The First Honest Chain"
+        description="Fair-launch Proof-of-Work Layer-1 blockchain. No pre-mine. No admin keys. No lies. 21 million GEN1 total supply via block rewards only."
+        keywords="blockchain, cryptocurrency, proof of work, fair launch, no premine, decentralized, layer 1, GEN1"
+        canonicalUrl="https://genesis-one.io"
+        structuredData={organizationSchema}
+      />
+      
       {/* Page loader */}
       <PageLoader />
       

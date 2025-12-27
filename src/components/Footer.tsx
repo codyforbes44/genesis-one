@@ -132,12 +132,12 @@ export const Footer = () => {
             <h4 className="font-bold text-foreground mb-3 md:mb-4 text-sm md:text-base">Legal</h4>
             <ul className="space-y-2">
               <li>
-                <Link to="/privacy" className="text-sm text-muted-foreground hover:text-secondary transition-colors duration-200">
+                <Link to="/privacy-policy" className="text-sm text-muted-foreground hover:text-secondary transition-colors duration-200">
                   Privacy Policy
                 </Link>
               </li>
               <li>
-                <Link to="/terms" className="text-sm text-muted-foreground hover:text-secondary transition-colors duration-200">
+                <Link to="/terms-of-service" className="text-sm text-muted-foreground hover:text-secondary transition-colors duration-200">
                   Terms of Service
                 </Link>
               </li>

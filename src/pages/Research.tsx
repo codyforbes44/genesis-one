@@ -9,6 +9,7 @@ import { FlaskConical, Download, ExternalLink, Search, Calendar, Sparkles } from
 import { useNavigate } from "react-router-dom";
 import { useSession } from "@/hooks/useSession";
 import { AIReportGenerator } from "@/components/research/AIReportGenerator";
+import { SEO, webPageSchema } from "@/components/SEO";
 
 const Research = () => {
   const navigate = useNavigate();
@@ -95,49 +96,63 @@ const Research = () => {
 
   return (
     <MainLayout>
+      <SEO
+        title="Research Center — AI-Powered Investment Intelligence"
+        description="Institutional-grade research reports and AI-powered market intelligence for blockchain investments. Generate custom reports with xAI Grok."
+        keywords="crypto research, blockchain analysis, investment reports, AI research, market intelligence"
+        canonicalUrl="https://genesis-one.io/research"
+        structuredData={webPageSchema(
+          "Research Center",
+          "AI-powered investment research and market intelligence",
+          "https://genesis-one.io/research"
+        )}
+      />
+      
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(var(--accent)/0.08),transparent_50%)]" />
       
       <main className="container mx-auto px-4 py-8 relative z-10">
         <div className="max-w-7xl mx-auto">
           {/* Hero */}
-          <div className="text-center mb-12 pt-16">
-            <Badge className="mb-6 px-6 py-2 text-sm font-semibold bg-accent/10 text-accent border-accent/30">
+          <div className="text-center mb-8 md:mb-12 pt-12 md:pt-16">
+            <Badge className="mb-4 md:mb-6 px-4 md:px-6 py-2 text-xs md:text-sm font-semibold bg-accent/10 text-accent border-accent/30">
               <FlaskConical className="w-4 h-4 mr-2" />
               RESEARCH CENTER
             </Badge>
-            <h1 className="text-5xl md:text-7xl font-bold mb-6 bg-gradient-to-r from-accent via-primary to-secondary bg-clip-text text-transparent">
+            <h1 className="text-4xl md:text-5xl lg:text-7xl font-bold mb-4 md:mb-6 bg-gradient-to-r from-accent via-primary to-secondary bg-clip-text text-transparent">
               Investment Research
             </h1>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+            <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto px-4">
               Institutional-grade analysis and AI-powered market intelligence for blockchain investments
             </p>
           </div>
 
           {/* Stats */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-12">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-6 mb-8 md:mb-12">
             {[
               { label: "Research Reports", value: "247" },
               { label: "Total Downloads", value: "94K+" },
               { label: "Analyst Team", value: "23" },
               { label: "Data Sources", value: "150+" }
             ].map((stat, i) => (
-              <Card key={i} className="p-6 bg-card/80 backdrop-blur-xl border-2 border-primary/20 text-center">
-                <div className="text-3xl font-bold text-secondary mb-2">{stat.value}</div>
-                <div className="text-sm text-muted-foreground">{stat.label}</div>
+              <Card key={i} className="p-4 md:p-6 bg-card/80 backdrop-blur-xl border-2 border-primary/20 text-center">
+                <div className="text-2xl md:text-3xl font-bold text-secondary mb-1 md:mb-2">{stat.value}</div>
+                <div className="text-xs md:text-sm text-muted-foreground">{stat.label}</div>
               </Card>
             ))}
           </div>
 
           {/* Tabs */}
-          <Tabs defaultValue="generate" className="space-y-8">
+          <Tabs defaultValue="generate" className="space-y-6 md:space-y-8">
             <TabsList className="grid w-full max-w-md mx-auto grid-cols-2 bg-card/50 border border-primary/20">
-              <TabsTrigger value="generate" className="gap-2">
+              <TabsTrigger value="generate" className="gap-2 text-xs md:text-sm">
                 <Sparkles className="w-4 h-4" />
-                AI Generator
+                <span className="hidden sm:inline">AI Generator</span>
+                <span className="sm:hidden">AI</span>
               </TabsTrigger>
-              <TabsTrigger value="library" className="gap-2">
+              <TabsTrigger value="library" className="gap-2 text-xs md:text-sm">
                 <FlaskConical className="w-4 h-4" />
-                Report Library
+                <span className="hidden sm:inline">Report Library</span>
+                <span className="sm:hidden">Library</span>
               </TabsTrigger>
             </TabsList>
 
@@ -147,11 +162,11 @@ const Research = () => {
             </TabsContent>
 
             {/* Library Tab */}
-            <TabsContent value="library" className="space-y-8">
+            <TabsContent value="library" className="space-y-6 md:space-y-8">
               {/* Search & Filter */}
-              <Card className="p-6 bg-card/80 backdrop-blur-xl border-2 border-primary/20">
-                <div className="flex flex-col md:flex-row gap-4">
-                  <div className="flex-1 relative">
+              <Card className="p-4 md:p-6 bg-card/80 backdrop-blur-xl border-2 border-primary/20">
+                <div className="flex flex-col gap-4">
+                  <div className="relative">
                     <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                     <Input
                       placeholder="Search research reports..."
@@ -167,7 +182,7 @@ const Research = () => {
                         variant={activeCategory === cat ? "default" : "outline"}
                         size="sm"
                         onClick={() => setActiveCategory(cat)}
-                        className={activeCategory === cat ? "bg-accent hover:bg-accent/90" : ""}
+                        className={`text-xs ${activeCategory === cat ? "bg-accent hover:bg-accent/90" : ""}`}
                       >
                         {cat}
                       </Button>
@@ -177,54 +192,54 @@ const Research = () => {
               </Card>
 
               {/* Research Reports */}
-              <div className="space-y-6">
+              <div className="space-y-4 md:space-y-6">
                 {filteredReports.map((report, i) => (
-                  <Card key={i} className="p-8 bg-card/80 backdrop-blur-xl border-2 border-primary/20 hover:border-accent/40 transition-all group">
-                    <div className="flex flex-col lg:flex-row gap-6">
-                      <div className="flex-1 space-y-4">
+                  <Card key={i} className="p-4 md:p-8 bg-card/80 backdrop-blur-xl border-2 border-primary/20 hover:border-accent/40 transition-all group">
+                    <div className="flex flex-col lg:flex-row gap-4 md:gap-6">
+                      <div className="flex-1 space-y-3 md:space-y-4">
                         <div className="flex items-start justify-between gap-4">
                           <div className="space-y-2">
-                            <div className="flex items-center gap-3 flex-wrap">
-                              <Badge variant="outline" className="font-semibold">
+                            <div className="flex items-center gap-2 md:gap-3 flex-wrap">
+                              <Badge variant="outline" className="font-semibold text-xs">
                                 {report.category}
                               </Badge>
                               {report.exclusive && (
-                                <Badge className="bg-secondary/10 text-secondary border-secondary/30">
+                                <Badge className="bg-secondary/10 text-secondary border-secondary/30 text-xs">
                                   {report.tier}
                                 </Badge>
                               )}
-                              <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                                <Calendar className="w-4 h-4" />
+                              <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                                <Calendar className="w-3 h-3 md:w-4 md:h-4" />
                                 {report.date}
                               </div>
                             </div>
-                            <h3 className="text-2xl font-bold text-foreground group-hover:text-accent transition-colors">
+                            <h3 className="text-lg md:text-2xl font-bold text-foreground group-hover:text-accent transition-colors">
                               {report.title}
                             </h3>
                           </div>
                         </div>
 
-                        <p className="text-muted-foreground leading-relaxed">
+                        <p className="text-sm text-muted-foreground leading-relaxed">
                           {report.description}
                         </p>
 
-                        <div className="flex items-center gap-6 text-sm text-muted-foreground">
+                        <div className="flex items-center gap-4 md:gap-6 text-xs md:text-sm text-muted-foreground">
                           <span>{report.pages} pages</span>
                           <span className="flex items-center gap-1">
-                            <Download className="w-4 h-4" />
+                            <Download className="w-3 h-3 md:w-4 md:h-4" />
                             {report.downloads.toLocaleString()} downloads
                           </span>
                         </div>
                       </div>
 
-                      <div className="flex flex-col gap-3 lg:w-48">
-                        <Button className="w-full bg-accent hover:bg-accent/90">
+                      <div className="flex flex-row lg:flex-col gap-2 md:gap-3 lg:w-48">
+                        <Button className="flex-1 lg:w-full bg-accent hover:bg-accent/90 text-xs md:text-sm">
                           <Download className="w-4 h-4 mr-2" />
-                          Download PDF
+                          Download
                         </Button>
-                        <Button variant="outline" className="w-full border-primary/30">
+                        <Button variant="outline" className="flex-1 lg:w-full border-primary/30 text-xs md:text-sm">
                           <ExternalLink className="w-4 h-4 mr-2" />
-                          View Online
+                          View
                         </Button>
                       </div>
                     </div>
@@ -233,7 +248,7 @@ const Research = () => {
               </div>
 
               {filteredReports.length === 0 && (
-                <Card className="p-12 bg-card/80 backdrop-blur-xl border-2 border-primary/20 text-center">
+                <Card className="p-8 md:p-12 bg-card/80 backdrop-blur-xl border-2 border-primary/20 text-center">
                   <p className="text-muted-foreground">No research reports found matching your criteria</p>
                 </Card>
               )}
@@ -241,16 +256,16 @@ const Research = () => {
           </Tabs>
 
           {/* CTA */}
-          <Card className="mt-12 p-12 bg-gradient-to-br from-accent/10 to-primary/5 border-2 border-accent/30 text-center">
-            <h3 className="text-3xl font-bold mb-4 text-foreground">
+          <Card className="mt-8 md:mt-12 p-8 md:p-12 bg-gradient-to-br from-accent/10 to-primary/5 border-2 border-accent/30 text-center">
+            <h3 className="text-2xl md:text-3xl font-bold mb-3 md:mb-4 text-foreground">
               Get Access to Exclusive Research
             </h3>
-            <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
+            <p className="text-base md:text-lg text-muted-foreground mb-6 md:mb-8 max-w-2xl mx-auto">
               Upgrade to Pioneer or Architect tier for access to proprietary analysis, data models, and early-stage deal intelligence
             </p>
             <Button 
               size="lg"
-              className="bg-gradient-to-r from-accent to-accent/80 hover:from-accent/90 hover:to-accent/70 font-bold px-10 py-6"
+              className="bg-gradient-to-r from-accent to-accent/80 hover:from-accent/90 hover:to-accent/70 font-bold px-8 md:px-10 py-5 md:py-6"
               onClick={() => navigate("/membership")}
             >
               Upgrade Membership
