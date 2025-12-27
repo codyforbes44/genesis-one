@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -6,95 +6,33 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
+import { useBlockchainData, Block, Transaction, AddressInfo } from "@/hooks/useBlockchainData";
 import { 
   Search, Boxes, ArrowRightLeft, Wallet, Clock, Hash, 
   ChevronRight, Copy, ExternalLink, Loader2, Activity,
-  Cpu, TrendingUp, ArrowUpRight, ArrowDownRight, RefreshCw
+  Cpu, TrendingUp, ArrowUpRight, ArrowDownRight, RefreshCw,
+  AlertCircle, Wifi, WifiOff
 } from "lucide-react";
-
-interface Block {
-  height: number;
-  hash: string;
-  timestamp: Date;
-  txCount: number;
-  miner: string;
-  size: number;
-  reward: number;
-}
-
-interface Transaction {
-  hash: string;
-  blockHeight: number;
-  from: string;
-  to: string;
-  amount: number;
-  fee: number;
-  timestamp: Date;
-  status: 'confirmed' | 'pending';
-}
-
-interface AddressInfo {
-  address: string;
-  balance: number;
-  txCount: number;
-  firstSeen: Date;
-  lastSeen: Date;
-}
 
 const Explorer = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearching, setIsSearching] = useState(false);
-  const [blocks, setBlocks] = useState<Block[]>([]);
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [addressInfo, setAddressInfo] = useState<AddressInfo | null>(null);
   const [selectedBlock, setSelectedBlock] = useState<Block | null>(null);
   const [selectedTx, setSelectedTx] = useState<Transaction | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
 
-  // Generate mock data
-  const generateMockBlocks = (): Block[] => {
-    const baseHeight = 125847;
-    return Array.from({ length: 10 }, (_, i) => ({
-      height: baseHeight - i,
-      hash: `0x${Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join('')}`,
-      timestamp: new Date(Date.now() - i * 10000),
-      txCount: Math.floor(Math.random() * 50) + 1,
-      miner: `5${Array.from({ length: 47 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz123456789'[Math.floor(Math.random() * 58)]).join('')}`,
-      size: Math.floor(Math.random() * 50000) + 10000,
-      reward: 50
-    }));
-  };
-
-  const generateMockTransactions = (): Transaction[] => {
-    return Array.from({ length: 15 }, (_, i) => ({
-      hash: `0x${Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join('')}`,
-      blockHeight: 125847 - Math.floor(Math.random() * 10),
-      from: `5${Array.from({ length: 47 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz123456789'[Math.floor(Math.random() * 58)]).join('')}`,
-      to: `5${Array.from({ length: 47 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz123456789'[Math.floor(Math.random() * 58)]).join('')}`,
-      amount: Math.random() * 1000,
-      fee: Math.random() * 0.01,
-      timestamp: new Date(Date.now() - i * Math.random() * 60000),
-      status: Math.random() > 0.1 ? 'confirmed' : 'pending'
-    }));
-  };
-
-  useEffect(() => {
-    // Simulate loading data
-    setTimeout(() => {
-      setBlocks(generateMockBlocks());
-      setTransactions(generateMockTransactions());
-      setIsLoading(false);
-    }, 1000);
-
-    // Auto-refresh every 10 seconds
-    const interval = setInterval(() => {
-      setBlocks(generateMockBlocks());
-      setTransactions(generateMockTransactions());
-    }, 10000);
-
-    return () => clearInterval(interval);
-  }, []);
+  const {
+    blocks,
+    transactions,
+    networkStats,
+    isLoading,
+    error,
+    refetch,
+    searchBlock,
+    searchTransaction,
+    searchAddress
+  } = useBlockchainData(true, 10000);
 
   const handleSearch = async () => {
     if (!searchQuery.trim()) return;
@@ -104,54 +42,48 @@ const Explorer = () => {
     setSelectedBlock(null);
     setSelectedTx(null);
 
-    // Simulate search
-    await new Promise(resolve => setTimeout(resolve, 1000));
-
-    // Determine search type
-    if (searchQuery.startsWith('0x') && searchQuery.length === 66) {
-      // Transaction hash
-      const mockTx: Transaction = {
-        hash: searchQuery,
-        blockHeight: 125840,
-        from: `5${Array.from({ length: 47 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz123456789'[Math.floor(Math.random() * 58)]).join('')}`,
-        to: `5${Array.from({ length: 47 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz123456789'[Math.floor(Math.random() * 58)]).join('')}`,
-        amount: 250.5,
-        fee: 0.001,
-        timestamp: new Date(),
-        status: 'confirmed'
-      };
-      setSelectedTx(mockTx);
-    } else if (!isNaN(Number(searchQuery))) {
-      // Block height
-      const mockBlock: Block = {
-        height: Number(searchQuery),
-        hash: `0x${Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join('')}`,
-        timestamp: new Date(),
-        txCount: 25,
-        miner: `5${Array.from({ length: 47 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz123456789'[Math.floor(Math.random() * 58)]).join('')}`,
-        size: 35000,
-        reward: 50
-      };
-      setSelectedBlock(mockBlock);
-    } else if (searchQuery.startsWith('5') && searchQuery.length >= 40) {
-      // Address
-      const mockAddress: AddressInfo = {
-        address: searchQuery,
-        balance: Math.random() * 10000,
-        txCount: Math.floor(Math.random() * 500),
-        firstSeen: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000),
-        lastSeen: new Date()
-      };
-      setAddressInfo(mockAddress);
-    } else {
+    try {
+      // Determine search type
+      if (searchQuery.startsWith('0x') && searchQuery.length === 66) {
+        // Transaction hash
+        const tx = await searchTransaction(searchQuery);
+        if (tx) {
+          setSelectedTx(tx);
+        } else {
+          throw new Error("Transaction not found");
+        }
+      } else if (!isNaN(Number(searchQuery))) {
+        // Block height
+        const block = await searchBlock(Number(searchQuery));
+        if (block) {
+          setSelectedBlock(block);
+        } else {
+          throw new Error("Block not found");
+        }
+      } else if (searchQuery.startsWith('5') && searchQuery.length >= 40) {
+        // Address
+        const address = await searchAddress(searchQuery);
+        if (address) {
+          setAddressInfo(address);
+        } else {
+          throw new Error("Address not found");
+        }
+      } else {
+        toast({
+          title: "Invalid Query",
+          description: "Enter a valid block height, transaction hash, or address.",
+          variant: "destructive"
+        });
+      }
+    } catch (err) {
       toast({
-        title: "Not Found",
-        description: "No results found for your search query.",
+        title: "Search Failed",
+        description: err instanceof Error ? err.message : "No results found.",
         variant: "destructive"
       });
+    } finally {
+      setIsSearching(false);
     }
-
-    setIsSearching(false);
   };
 
   const copyToClipboard = (text: string) => {
@@ -171,11 +103,11 @@ const Explorer = () => {
     return date.toLocaleDateString();
   };
 
-  const networkStats = [
-    { label: "Latest Block", value: blocks[0]?.height.toLocaleString() || "—", icon: Boxes },
-    { label: "Transactions", value: "1.2M+", icon: ArrowRightLeft },
-    { label: "Avg Block Time", value: "10.2s", icon: Clock },
-    { label: "Network Hashrate", value: "125 TH/s", icon: Cpu }
+  const stats = [
+    { label: "Latest Block", value: networkStats?.latestBlockHeight.toLocaleString() || "—", icon: Boxes },
+    { label: "Transactions", value: networkStats?.totalTransactions || "—", icon: ArrowRightLeft },
+    { label: "Avg Block Time", value: networkStats?.avgBlockTime || "—", icon: Clock },
+    { label: "Network Hashrate", value: networkStats?.networkHashrate || "—", icon: Cpu }
   ];
 
   return (
@@ -196,6 +128,27 @@ const Explorer = () => {
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
               Search blocks, transactions, and addresses on the Genesis One testnet
             </p>
+            
+            {/* Connection Status */}
+            <div className="flex items-center justify-center gap-2 mt-4">
+              {error ? (
+                <Badge variant="outline" className="bg-destructive/10 text-destructive border-destructive/30">
+                  <WifiOff className="w-3 h-3 mr-1" />
+                  Using cached data
+                </Badge>
+              ) : (
+                <Badge variant="outline" className="bg-primary/10 text-primary border-primary/30">
+                  <Wifi className="w-3 h-3 mr-1" />
+                  Connected to testnet
+                </Badge>
+              )}
+              {networkStats?.isSyncing && (
+                <Badge variant="outline" className="bg-secondary/10 text-secondary border-secondary/30">
+                  <Loader2 className="w-3 h-3 mr-1 animate-spin" />
+                  Syncing...
+                </Badge>
+              )}
+            </div>
           </div>
 
           {/* Search Bar */}
@@ -222,10 +175,10 @@ const Explorer = () => {
             <div className="flex flex-wrap gap-2 mt-4 text-sm text-muted-foreground">
               <span>Try:</span>
               <button 
-                onClick={() => { setSearchQuery("125847"); handleSearch(); }}
+                onClick={() => { setSearchQuery(String(blocks[0]?.height || 125847)); }}
                 className="text-primary hover:underline"
               >
-                Block #125847
+                Block #{blocks[0]?.height || 125847}
               </button>
               <span>•</span>
               <button 
@@ -389,7 +342,7 @@ const Explorer = () => {
 
           {/* Network Stats */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto mb-12">
-            {networkStats.map((stat, i) => (
+            {stats.map((stat, i) => (
               <Card key={i} className="p-4 bg-card/50 backdrop-blur-sm border-primary/20 text-center">
                 <stat.icon className="w-6 h-6 mx-auto mb-2 text-primary" />
                 <div className="text-xs text-muted-foreground">{stat.label}</div>
@@ -414,8 +367,15 @@ const Explorer = () => {
             <TabsContent value="blocks">
               <Card className="bg-card/80 backdrop-blur-xl border-2 border-primary/20 overflow-hidden">
                 <div className="p-4 border-b border-primary/20 flex items-center justify-between">
-                  <h3 className="font-bold text-foreground">Latest Blocks</h3>
-                  <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={() => setBlocks(generateMockBlocks())}>
+                  <h3 className="font-bold text-foreground flex items-center gap-2">
+                    Latest Blocks
+                    {networkStats?.peerCount !== undefined && (
+                      <Badge variant="outline" className="text-xs">
+                        {networkStats.peerCount} peers
+                      </Badge>
+                    )}
+                  </h3>
+                  <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={refetch}>
                     <RefreshCw className="w-4 h-4 mr-2" />
                     Refresh
                   </Button>
@@ -423,7 +383,7 @@ const Explorer = () => {
                 {isLoading ? (
                   <div className="p-12 text-center">
                     <Loader2 className="w-8 h-8 mx-auto animate-spin text-primary" />
-                    <p className="mt-4 text-muted-foreground">Loading blocks...</p>
+                    <p className="mt-4 text-muted-foreground">Loading blocks from node...</p>
                   </div>
                 ) : (
                   <div className="divide-y divide-primary/10">
@@ -466,7 +426,7 @@ const Explorer = () => {
               <Card className="bg-card/80 backdrop-blur-xl border-2 border-primary/20 overflow-hidden">
                 <div className="p-4 border-b border-primary/20 flex items-center justify-between">
                   <h3 className="font-bold text-foreground">Latest Transactions</h3>
-                  <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={() => setTransactions(generateMockTransactions())}>
+                  <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={refetch}>
                     <RefreshCw className="w-4 h-4 mr-2" />
                     Refresh
                   </Button>
@@ -474,7 +434,7 @@ const Explorer = () => {
                 {isLoading ? (
                   <div className="p-12 text-center">
                     <Loader2 className="w-8 h-8 mx-auto animate-spin text-primary" />
-                    <p className="mt-4 text-muted-foreground">Loading transactions...</p>
+                    <p className="mt-4 text-muted-foreground">Loading transactions from node...</p>
                   </div>
                 ) : (
                   <div className="divide-y divide-primary/10">
