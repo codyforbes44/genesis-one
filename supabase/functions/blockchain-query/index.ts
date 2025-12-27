@@ -196,17 +196,24 @@ async function ethGetBalance(address: string) {
   };
 }
 
-async function ethGetAddressTransactions(address: string, count: number = 10) {
+async function ethGetAddressTransactions(address: string, count: number = 10, startBlock?: number) {
   // For Ethereum, we need to scan recent blocks for transactions involving this address
   // Note: In production, you'd use Etherscan API or a indexer for better performance
   const blockNumberHex = await queryEthereumNode('eth_blockNumber') as string;
   const latestBlockNum = hexToNumber(blockNumberHex);
   
+  // Start from provided block or latest
+  const scanStartBlock = startBlock ? startBlock - 1 : latestBlockNum;
+  
   const transactions: unknown[] = [];
-  // Scan last 50 blocks for transactions (this is a simplified approach)
-  for (let i = 0; i < 50 && transactions.length < count; i++) {
-    const blockNum = latestBlockNum - i;
+  let lastBlockScanned = scanStartBlock;
+  const blocksToScan = 100; // Scan more blocks for pagination
+  
+  // Scan blocks for transactions (this is a simplified approach)
+  for (let i = 0; i < blocksToScan && transactions.length < count; i++) {
+    const blockNum = scanStartBlock - i;
     if (blockNum < 0) break;
+    lastBlockScanned = blockNum;
     
     try {
       const block = await queryEthereumNode('eth_getBlockByNumber', [numberToHex(blockNum), true]) as {
@@ -245,7 +252,12 @@ async function ethGetAddressTransactions(address: string, count: number = 10) {
       console.error(`Failed to scan block ${blockNum} for address transactions:`, e);
     }
   }
-  return transactions;
+  
+  return {
+    transactions,
+    lastBlockScanned,
+    hasMore: lastBlockScanned > 0 && (transactions.length >= count || lastBlockScanned > 0)
+  };
 }
 
 async function ethGetNetworkStats() {
@@ -317,7 +329,7 @@ serve(async (req) => {
           break;
         case 'getAddressTransactions':
           if (!params?.address) throw new Error('Address is required');
-          result = await ethGetAddressTransactions(params.address, params?.count || 10);
+          result = await ethGetAddressTransactions(params.address, params?.count || 10, params?.startBlock);
           break;
         case 'getNetworkStats':
           result = await ethGetNetworkStats();
