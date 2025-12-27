@@ -7,10 +7,14 @@ import { TechSpecs } from '@/components/blockchain/TechSpecs';
 import { GetInvolved } from '@/components/blockchain/GetInvolved';
 import { BlockchainFooter } from '@/components/blockchain/BlockchainFooter';
 import { ScrollToTop } from '@/components/blockchain/ScrollToTop';
+import { PageLoader } from '@/components/blockchain/PageLoader';
 
 const BlockchainHome = () => {
   return (
     <div className="min-h-screen bg-background relative">
+      {/* Page loader */}
+      <PageLoader />
+      
       {/* Animated node background */}
       <NodeBackground />
       
