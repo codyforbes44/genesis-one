@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -14,6 +14,9 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { useBlockchainData, Block, Transaction, AddressInfo, ChainType, CHAIN_CONFIGS } from "@/hooks/useBlockchainData";
+import { LiveBlockNotifications } from "@/components/explorer/LiveBlockNotifications";
+import { BlockCountdown } from "@/components/explorer/BlockCountdown";
+import { GasTracker } from "@/components/explorer/GasTracker";
 import { 
   Search, Boxes, ArrowRightLeft, Wallet, Clock, Hash, 
   ChevronRight, Copy, ExternalLink, Loader2, Activity,
@@ -615,7 +618,7 @@ const Explorer = () => {
           )}
 
           {/* Network Stats */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto mb-12">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto mb-8">
             {stats.map((stat, i) => (
               <Card key={i} className="p-4 bg-card/50 backdrop-blur-sm border-primary/20 text-center">
                 <stat.icon className="w-6 h-6 mx-auto mb-2 text-primary" />
@@ -624,6 +627,25 @@ const Explorer = () => {
               </Card>
             ))}
           </div>
+
+          {/* Live Stats Row */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl mx-auto mb-12">
+            <BlockCountdown 
+              lastBlockTime={networkStats?.timestamp || null}
+              expectedBlockTime={selectedChain === 'ethereum' ? 12 : 6}
+              chain={selectedChain}
+            />
+            <GasTracker 
+              gasPrice={networkStats?.gasPrice || null}
+              chain={selectedChain}
+            />
+          </div>
+
+          {/* Live Block Notifications */}
+          <LiveBlockNotifications 
+            latestBlockNumber={networkStats?.latestBlockHeight || null}
+            chain={selectedChain}
+          />
 
           {/* Blocks & Transactions Tabs */}
           <Tabs defaultValue="blocks" className="max-w-6xl mx-auto">

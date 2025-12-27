@@ -92,6 +92,7 @@ export interface NetworkStats {
   peerCount: number;
   isSyncing: boolean;
   chainId?: number;
+  timestamp?: number; // Latest block timestamp in seconds
 }
 
 interface UseBlockchainDataReturn {
@@ -234,6 +235,7 @@ export function useBlockchainData(autoRefresh = true, refreshInterval = 10000): 
         latestBlockNumber: number;
         gasPriceGwei: number;
         chainId: number;
+        timestamp?: number;
       };
       
       setNetworkStats({
@@ -243,7 +245,8 @@ export function useBlockchainData(autoRefresh = true, refreshInterval = 10000): 
         gasPrice: stats.gasPriceGwei,
         peerCount: 0, // Not available via standard RPC
         isSyncing: false,
-        chainId: stats.chainId
+        chainId: stats.chainId,
+        timestamp: stats.timestamp
       });
     }
 
@@ -282,7 +285,8 @@ export function useBlockchainData(autoRefresh = true, refreshInterval = 10000): 
         avgBlockTime: '10.2s',
         networkHashrate: '125 TH/s',
         peerCount: stats.health?.peers || (stats.peers as unknown[])?.length || 0,
-        isSyncing: stats.health?.isSyncing || false
+        isSyncing: stats.health?.isSyncing || false,
+        timestamp: Math.floor(Date.now() / 1000) // Current time as fallback for Genesis
       });
     }
 

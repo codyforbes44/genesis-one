@@ -34,7 +34,7 @@ export const BlockchainHero = () => {
             size="lg"
             variant="outline"
             className="border-border text-foreground hover:bg-muted hover:text-foreground px-8 py-6 text-lg font-medium gap-2"
-            onClick={() => window.open('#explorer', '_self')}
+            onClick={() => window.location.href = '/explorer'}
           >
             <ExternalLink size={20} />
             View Live Explorer
