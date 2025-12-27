@@ -2,67 +2,71 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
+/* Genesis One Blockchain Theme - Minimalist Dark with Deep Teal */
 
 @layer base {
   :root {
-    /* Genesis One Premium Theme - Elite Investor Aesthetic */
-    --background: 220 25% 4%;
-    --foreground: 45 20% 96%;
+    /* Deep dark background */
+    --background: 0 0% 6%;
+    --foreground: 0 0% 92%;
 
-    --card: 220 20% 8%;
-    --card-foreground: 45 20% 96%;
+    /* Card surfaces */
+    --card: 0 0% 8%;
+    --card-foreground: 0 0% 92%;
 
-    --popover: 220 25% 6%;
-    --popover-foreground: 45 20% 96%;
+    --popover: 0 0% 7%;
+    --popover-foreground: 0 0% 92%;
 
-    /* Platinum Primary */
-    --primary: 200 15% 80%;
-    --primary-foreground: 220 25% 4%;
+    /* Deep Teal Primary */
+    --primary: 180 100% 35%;
+    --primary-foreground: 0 0% 6%;
 
-    /* Premium Gold Secondary */
-    --secondary: 45 90% 60%;
-    --secondary-foreground: 220 25% 4%;
+    /* Steel Gray Secondary */
+    --secondary: 210 10% 25%;
+    --secondary-foreground: 0 0% 92%;
 
-    --muted: 220 15% 15%;
-    --muted-foreground: 200 10% 65%;
+    --muted: 210 10% 15%;
+    --muted-foreground: 210 10% 60%;
 
-    /* Royal Blue Accent */
-    --accent: 220 85% 65%;
-    --accent-foreground: 220 25% 4%;
+    /* Teal Accent */
+    --accent: 180 100% 35%;
+    --accent-foreground: 0 0% 6%;
 
     /* Success Green */
-    --success: 145 65% 50%;
-    --success-foreground: 220 25% 4%;
+    --success: 145 65% 40%;
+    --success-foreground: 0 0% 6%;
 
-    --destructive: 0 85% 55%;
-    --destructive-foreground: 45 20% 96%;
+    --destructive: 0 70% 50%;
+    --destructive-foreground: 0 0% 92%;
 
-    --border: 200 15% 20%;
-    --input: 220 20% 12%;
-    --ring: 45 90% 60%;
+    --border: 210 10% 20%;
+    --input: 0 0% 10%;
+    --ring: 180 100% 35%;
 
-    --radius: 0.75rem;
+    --radius: 0.5rem;
 
-    /* Premium Gradients */
-    --gradient-platinum: linear-gradient(135deg, hsl(200 15% 80%) 0%, hsl(220 85% 65%) 100%);
-    --gradient-gold: linear-gradient(135deg, hsl(45 90% 60%) 0%, hsl(38 100% 70%) 100%);
-    --gradient-wealth: linear-gradient(135deg, hsl(145 65% 50%) 0%, hsl(45 90% 60%) 100%);
-    --gradient-elite: linear-gradient(180deg, hsl(220 25% 4%) 0%, hsl(220 30% 10%) 50%, hsl(220 25% 4%) 100%);
-    --gradient-overlay: linear-gradient(180deg, transparent 0%, hsl(220 25% 4% / 0.8) 100%);
+    /* Gradients */
+    --gradient-teal: linear-gradient(135deg, hsl(180 100% 35%) 0%, hsl(180 80% 45%) 100%);
+    --gradient-dark: linear-gradient(180deg, hsl(0 0% 6%) 0%, hsl(0 0% 8%) 50%, hsl(0 0% 6%) 100%);
+    --gradient-steel: linear-gradient(135deg, hsl(210 10% 20%) 0%, hsl(210 10% 30%) 100%);
     
-    /* Premium Glows */
-    --glow-platinum: 0 0 30px hsl(200 15% 80% / 0.4);
-    --glow-gold: 0 0 30px hsl(45 90% 60% / 0.5);
-    --glow-success: 0 0 30px hsl(145 65% 50% / 0.4);
-    --glow-elite: 0 0 50px hsl(45 90% 60% / 0.3);
+    /* Glows */
+    --glow-teal: 0 0 30px hsl(180 100% 35% / 0.4);
+    --glow-teal-strong: 0 0 50px hsl(180 100% 35% / 0.6);
 
-    /* Premium Shadows */
-    --shadow-platinum: 0 10px 40px hsl(200 15% 80% / 0.15);
-    --shadow-gold: 0 10px 40px hsl(45 90% 60% / 0.2);
-    --shadow-elite: 0 20px 60px hsl(220 25% 4% / 0.5);
+    /* Shadows */
+    --shadow-teal: 0 10px 40px hsl(180 100% 35% / 0.15);
+    --shadow-dark: 0 20px 60px hsl(0 0% 0% / 0.5);
+
+    /* Sidebar (for member pages) */
+    --sidebar-background: 0 0% 7%;
+    --sidebar-foreground: 0 0% 92%;
+    --sidebar-primary: 180 100% 35%;
+    --sidebar-primary-foreground: 0 0% 6%;
+    --sidebar-accent: 180 100% 35%;
+    --sidebar-accent-foreground: 0 0% 6%;
+    --sidebar-border: 210 10% 20%;
+    --sidebar-ring: 180 100% 35%;
   }
 }
 
@@ -84,94 +88,82 @@ All colors MUST be HSL.
   h3 { @apply text-xl sm:text-2xl md:text-3xl; }
   h4 { @apply text-lg sm:text-xl md:text-2xl; }
 
+  /* Serif font for Hebrew titles */
+  .font-serif {
+    font-family: 'Playfair Display', Georgia, serif;
+  }
+
   /* Monospace for code/crypto elements */
   .font-mono {
     font-family: 'Fira Code', 'Courier New', monospace;
   }
 
-  /* Cyber grid background */
-  .cyber-grid {
-    background-image: 
-      linear-gradient(hsl(180 100% 50% / 0.03) 1px, transparent 1px),
-      linear-gradient(90deg, hsl(180 100% 50% / 0.03) 1px, transparent 1px);
-    background-size: 50px 50px;
+  /* Node connection lines animation */
+  @keyframes pulse-line {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 0.8; }
   }
 
-  /* Glitch effect */
-  @keyframes glitch {
-    0%, 100% { transform: translate(0); }
-    20% { transform: translate(-2px, 2px); }
-    40% { transform: translate(-2px, -2px); }
-    60% { transform: translate(2px, 2px); }
-    80% { transform: translate(2px, -2px); }
+  @keyframes float-node {
+    0%, 100% { transform: translate(0, 0); }
+    25% { transform: translate(5px, -5px); }
+    50% { transform: translate(0, -10px); }
+    75% { transform: translate(-5px, -5px); }
   }
 
-  .glitch {
-    animation: glitch 0.3s infinite;
+  @keyframes connect-pulse {
+    0% { stroke-dashoffset: 100; opacity: 0; }
+    50% { opacity: 1; }
+    100% { stroke-dashoffset: 0; opacity: 0; }
   }
 
-  /* Neon glow pulse */
+  .animate-pulse-line {
+    animation: pulse-line 3s ease-in-out infinite;
+  }
+
+  .animate-float-node {
+    animation: float-node 8s ease-in-out infinite;
+  }
+
+  .animate-connect {
+    animation: connect-pulse 4s linear infinite;
+  }
+
+  /* Glow effect */
   @keyframes glow-pulse {
-    0%, 100% { box-shadow: var(--glow-cyan); }
-    50% { box-shadow: 0 0 30px hsl(180 100% 50% / 0.8); }
+    0%, 100% { box-shadow: var(--glow-teal); }
+    50% { box-shadow: var(--glow-teal-strong); }
   }
 
   .glow-pulse {
     animation: glow-pulse 2s ease-in-out infinite;
   }
 
-  /* Float animation */
-  @keyframes float {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-20px); }
+  /* Fade in animation */
+  @keyframes fade-in-up {
+    0% { opacity: 0; transform: translateY(30px); }
+    100% { opacity: 1; transform: translateY(0); }
   }
 
-  .float {
-    animation: float 6s ease-in-out infinite;
+  .animate-fade-in-up {
+    animation: fade-in-up 0.8s ease-out forwards;
   }
 
-  /* Shimmer effect */
-  @keyframes shimmer {
-    0% { background-position: -1000px 0; }
-    100% { background-position: 1000px 0; }
-  }
+  /* Staggered delays */
+  .delay-100 { animation-delay: 100ms; }
+  .delay-200 { animation-delay: 200ms; }
+  .delay-300 { animation-delay: 300ms; }
+  .delay-400 { animation-delay: 400ms; }
+  .delay-500 { animation-delay: 500ms; }
 
-  .shimmer {
-    background: linear-gradient(
-      90deg,
-      transparent 0%,
-      hsl(180 100% 50% / 0.2) 50%,
-      transparent 100%
-    );
-    background-size: 1000px 100%;
-    animation: shimmer 3s infinite;
-  }
-
-  /* Scanline effect */
-  @keyframes scanline {
-    0% { transform: translateY(-100%); }
-    100% { transform: translateY(100%); }
-  }
-
-  .scanline {
-    position: relative;
-    overflow: hidden;
-  }
-
-  .scanline::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 2px;
-    background: linear-gradient(transparent, hsl(180 100% 50% / 0.5), transparent);
-    animation: scanline 4s linear infinite;
-    pointer-events: none;
-  }
-
-  /* Safe area for iOS devices with notch/home indicator */
+  /* Safe area for iOS devices */
   .safe-area-bottom {
     padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  /* Selection color */
+  ::selection {
+    background: hsl(180 100% 35% / 0.3);
+    color: hsl(0 0% 92%);
   }
 }

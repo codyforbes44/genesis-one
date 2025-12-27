@@ -19,6 +19,11 @@ export default {
       },
     },
     extend: {
+      fontFamily: {
+        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+        serif: ['Playfair Display', 'Georgia', 'serif'],
+        mono: ['Fira Code', 'Courier New', 'monospace'],
+      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
@@ -99,8 +104,8 @@ export default {
           to: { opacity: "1", transform: "scale(1)" },
         },
         "glow": {
-          "0%, 100%": { boxShadow: "0 0 20px hsl(180 100% 50% / 0.5)" },
-          "50%": { boxShadow: "0 0 40px hsl(180 100% 50% / 0.8)" },
+          "0%, 100%": { boxShadow: "0 0 20px hsl(180 100% 35% / 0.5)" },
+          "50%": { boxShadow: "0 0 40px hsl(180 100% 35% / 0.8)" },
         },
         "pulse-slow": {
           "0%, 100%": { opacity: "1" },

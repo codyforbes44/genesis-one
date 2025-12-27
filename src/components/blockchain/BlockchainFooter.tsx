@@ -1,0 +1,75 @@
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { FileText, Github, Search, Mail, Play } from 'lucide-react';
+import { NodeSetupModal } from './NodeSetupModal';
+
+const footerLinks = [
+  { label: 'Whitepaper', href: '#whitepaper', icon: FileText },
+  { label: 'GitHub Repo', href: 'https://github.com/genesis-one', icon: Github, external: true },
+  { label: 'Block Explorer', href: '#explorer', icon: Search },
+  { label: 'Contact', href: 'mailto:hello@genesis-one.io', icon: Mail },
+];
+
+export const BlockchainFooter = () => {
+  const [nodeModalOpen, setNodeModalOpen] = useState(false);
+
+  return (
+    <footer className="border-t border-border bg-background">
+      {/* Bottom CTA */}
+      <div className="py-16 text-center border-b border-border">
+        <p className="text-xl md:text-2xl text-foreground mb-6 max-w-2xl mx-auto px-4">
+          Ready to mine the first honest block?
+        </p>
+        <Button
+          size="lg"
+          className="bg-primary text-primary-foreground hover:bg-primary/90 px-8 py-6 text-lg font-medium gap-2"
+          onClick={() => setNodeModalOpen(true)}
+        >
+          <Play size={20} />
+          Run a node today
+        </Button>
+      </div>
+
+      {/* Main Footer */}
+      <div className="container mx-auto px-4 py-12">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-8">
+          {/* Branding */}
+          <div className="text-center md:text-left">
+            <h3 className="font-serif text-xl font-semibold text-foreground mb-1">
+              רֵאשִׁית אֶחָד
+            </h3>
+            <p className="text-sm text-muted-foreground">Genesis One</p>
+          </div>
+
+          {/* Links */}
+          <nav className="flex flex-wrap items-center justify-center gap-4 md:gap-6">
+            {footerLinks.map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                target={link.external ? '_blank' : undefined}
+                rel={link.external ? 'noopener noreferrer' : undefined}
+                className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
+              >
+                <link.icon size={16} />
+                {link.label}
+              </a>
+            ))}
+          </nav>
+        </div>
+
+        {/* Disclaimer */}
+        <div className="mt-12 pt-8 border-t border-border text-center">
+          <p className="text-sm text-muted-foreground max-w-2xl mx-auto">
+            Genesis One is not an investment opportunity. It is infrastructure.
+          </p>
+          <p className="text-xs text-muted-foreground/60 mt-4">
+            © {new Date().getFullYear()} Genesis One. All code is open source.
+          </p>
+        </div>
+      </div>
+
+      <NodeSetupModal open={nodeModalOpen} onOpenChange={setNodeModalOpen} />
+    </footer>
+  );
+};
