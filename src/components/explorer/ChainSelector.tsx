@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { ChainType, CHAIN_CONFIGS, OFFLINE_CHAINS } from "@/hooks/useBlockchainData";
-import { Check, Zap, Wifi, WifiOff, Loader2, Activity, Clock, AlertTriangle } from "lucide-react";
+import { Check, Wifi, WifiOff, Loader2, Activity, Clock, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -11,6 +11,7 @@ import polygonLogo from "@/assets/chains/polygon.svg";
 import arbitrumLogo from "@/assets/chains/arbitrum.svg";
 import baseLogo from "@/assets/chains/base.png";
 import solanaLogo from "@/assets/chains/solana.svg";
+import genesisLogo from "@/assets/chains/genesis.svg";
 
 interface NetworkHealth {
   isConnected: boolean;
@@ -29,13 +30,13 @@ interface ChainSelectorProps {
 }
 
 // Chain logos mapping
-const chainLogos: Record<ChainType, string | null> = {
+const chainLogos: Record<ChainType, string> = {
   ethereum: ethereumLogo,
   polygon: polygonLogo,
   arbitrum: arbitrumLogo,
   base: baseLogo,
   solana: solanaLogo,
-  genesis: null // Uses icon fallback
+  genesis: genesisLogo
 };
 
 const chainDescriptions: Record<ChainType, string> = {
@@ -149,7 +150,7 @@ function NetworkHealthIndicator({
   );
 }
 
-// Chain icon component that renders either logo or fallback icon
+// Chain icon component that renders the chain logo
 function ChainIcon({ 
   chainId, 
   isActive, 
@@ -163,44 +164,22 @@ function ChainIcon({
 }) {
   const logo = chainLogos[chainId];
   
-  if (logo) {
-    return (
-      <div 
-        className={cn(
-          "flex items-center justify-center w-8 h-8 rounded-lg transition-all duration-300 p-1.5",
-          isOffline 
-            ? "bg-muted opacity-50"
-            : isActive 
-              ? "bg-white/90 shadow-md" 
-              : "bg-white/70 group-hover:bg-white/90"
-        )}
-      >
-        <img 
-          src={logo} 
-          alt={`${chainId} logo`}
-          className="w-full h-full object-contain"
-        />
-      </div>
-    );
-  }
-  
-  // Fallback for Genesis One (no logo)
   return (
     <div 
       className={cn(
-        "flex items-center justify-center w-8 h-8 rounded-lg transition-all duration-300",
+        "flex items-center justify-center w-8 h-8 rounded-lg transition-all duration-300 p-1.5",
         isOffline 
-          ? "bg-muted text-muted-foreground"
+          ? "bg-muted opacity-50"
           : isActive 
-            ? "text-white" 
-            : "text-muted-foreground group-hover:text-foreground"
+            ? "bg-white/90 shadow-md" 
+            : "bg-white/70 group-hover:bg-white/90"
       )}
-      style={!isOffline ? { 
-        backgroundColor: isActive ? color : `${color}20`,
-        color: isActive ? 'white' : color
-      } : undefined}
     >
-      <Zap className="w-5 h-5" />
+      <img 
+        src={logo} 
+        alt={`${chainId} logo`}
+        className="w-full h-full object-contain"
+      />
     </div>
   );
 }
