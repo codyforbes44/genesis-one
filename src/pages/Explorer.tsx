@@ -5,13 +5,20 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { useBlockchainData, Block, Transaction, AddressInfo } from "@/hooks/useBlockchainData";
+import { useBlockchainData, Block, Transaction, AddressInfo, ChainType, CHAIN_CONFIGS } from "@/hooks/useBlockchainData";
 import { 
   Search, Boxes, ArrowRightLeft, Wallet, Clock, Hash, 
   ChevronRight, Copy, ExternalLink, Loader2, Activity,
   Cpu, TrendingUp, ArrowUpRight, ArrowDownRight, RefreshCw,
-  AlertCircle, Wifi, WifiOff
+  AlertCircle, Wifi, WifiOff, Fuel, Link2
 } from "lucide-react";
 
 const Explorer = () => {
@@ -28,6 +35,9 @@ const Explorer = () => {
     networkStats,
     isLoading,
     error,
+    selectedChain,
+    chainConfig,
+    setChain,
     refetch,
     searchBlock,
     searchTransaction,
@@ -43,37 +53,71 @@ const Explorer = () => {
     setSelectedTx(null);
 
     try {
-      // Determine search type
-      if (searchQuery.startsWith('0x') && searchQuery.length === 66) {
-        // Transaction hash
-        const tx = await searchTransaction(searchQuery);
-        if (tx) {
-          setSelectedTx(tx);
+      const query = searchQuery.trim();
+      
+      // Determine search type based on chain
+      if (selectedChain === 'ethereum') {
+        if (query.startsWith('0x') && query.length === 66) {
+          // Transaction hash
+          const tx = await searchTransaction(query);
+          if (tx) {
+            setSelectedTx(tx);
+          } else {
+            throw new Error("Transaction not found");
+          }
+        } else if (!isNaN(Number(query))) {
+          // Block height
+          const block = await searchBlock(Number(query));
+          if (block) {
+            setSelectedBlock(block);
+          } else {
+            throw new Error("Block not found");
+          }
+        } else if (query.startsWith('0x') && query.length === 42) {
+          // Ethereum address
+          const address = await searchAddress(query);
+          if (address) {
+            setAddressInfo(address);
+          } else {
+            throw new Error("Address not found");
+          }
         } else {
-          throw new Error("Transaction not found");
-        }
-      } else if (!isNaN(Number(searchQuery))) {
-        // Block height
-        const block = await searchBlock(Number(searchQuery));
-        if (block) {
-          setSelectedBlock(block);
-        } else {
-          throw new Error("Block not found");
-        }
-      } else if (searchQuery.startsWith('5') && searchQuery.length >= 40) {
-        // Address
-        const address = await searchAddress(searchQuery);
-        if (address) {
-          setAddressInfo(address);
-        } else {
-          throw new Error("Address not found");
+          toast({
+            title: "Invalid Query",
+            description: "Enter a valid block height, transaction hash (0x...), or address (0x...).",
+            variant: "destructive"
+          });
         }
       } else {
-        toast({
-          title: "Invalid Query",
-          description: "Enter a valid block height, transaction hash, or address.",
-          variant: "destructive"
-        });
+        // Genesis One search
+        if (query.startsWith('0x') && query.length === 66) {
+          const tx = await searchTransaction(query);
+          if (tx) {
+            setSelectedTx(tx);
+          } else {
+            throw new Error("Transaction not found");
+          }
+        } else if (!isNaN(Number(query))) {
+          const block = await searchBlock(Number(query));
+          if (block) {
+            setSelectedBlock(block);
+          } else {
+            throw new Error("Block not found");
+          }
+        } else if (query.startsWith('5') && query.length >= 40) {
+          const address = await searchAddress(query);
+          if (address) {
+            setAddressInfo(address);
+          } else {
+            throw new Error("Address not found");
+          }
+        } else {
+          toast({
+            title: "Invalid Query",
+            description: "Enter a valid block height, transaction hash, or SS58 address.",
+            variant: "destructive"
+          });
+        }
       }
     } catch (err) {
       toast({
@@ -84,6 +128,15 @@ const Explorer = () => {
     } finally {
       setIsSearching(false);
     }
+  };
+
+  const handleChainChange = (chain: ChainType) => {
+    setChain(chain);
+    // Clear search results when switching chains
+    setAddressInfo(null);
+    setSelectedBlock(null);
+    setSelectedTx(null);
+    setSearchQuery("");
   };
 
   const copyToClipboard = (text: string) => {
@@ -103,12 +156,32 @@ const Explorer = () => {
     return date.toLocaleDateString();
   };
 
-  const stats = [
-    { label: "Latest Block", value: networkStats?.latestBlockHeight.toLocaleString() || "—", icon: Boxes },
-    { label: "Transactions", value: networkStats?.totalTransactions || "—", icon: ArrowRightLeft },
-    { label: "Avg Block Time", value: networkStats?.avgBlockTime || "—", icon: Clock },
-    { label: "Network Hashrate", value: networkStats?.networkHashrate || "—", icon: Cpu }
-  ];
+  const formatAmount = (amount: number) => {
+    if (selectedChain === 'ethereum') {
+      return amount < 0.0001 ? '<0.0001' : amount.toFixed(4);
+    }
+    return amount.toFixed(4);
+  };
+
+  // Chain-specific stats
+  const getStats = () => {
+    if (selectedChain === 'ethereum') {
+      return [
+        { label: "Latest Block", value: networkStats?.latestBlockHeight?.toLocaleString() || "—", icon: Boxes },
+        { label: "Gas Price", value: networkStats?.gasPrice ? `${networkStats.gasPrice.toFixed(1)} Gwei` : "—", icon: Fuel },
+        { label: "Avg Block Time", value: networkStats?.avgBlockTime || "—", icon: Clock },
+        { label: "Chain ID", value: networkStats?.chainId?.toString() || "—", icon: Link2 }
+      ];
+    }
+    return [
+      { label: "Latest Block", value: networkStats?.latestBlockHeight?.toLocaleString() || "—", icon: Boxes },
+      { label: "Transactions", value: networkStats?.totalTransactions || "—", icon: ArrowRightLeft },
+      { label: "Avg Block Time", value: networkStats?.avgBlockTime || "—", icon: Clock },
+      { label: "Network Hashrate", value: networkStats?.networkHashrate || "—", icon: Cpu }
+    ];
+  };
+
+  const stats = getStats();
 
   return (
     <MainLayout showParticles>
@@ -118,28 +191,65 @@ const Explorer = () => {
           <div className="text-center mb-12 animate-fade-in">
             <Badge className="mb-6 px-6 py-2 bg-primary/10 text-primary border-primary/30">
               <Search className="w-4 h-4 mr-2" />
-              BLOCK EXPLORER
+              MULTI-CHAIN EXPLORER
             </Badge>
             <h1 className="text-5xl md:text-6xl font-bold mb-6">
               <span className="bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">
-                Genesis Explorer
+                Block Explorer
               </span>
             </h1>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              Search blocks, transactions, and addresses on the Genesis One testnet
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto mb-6">
+              Search blocks, transactions, and addresses across multiple chains
             </p>
+            
+            {/* Chain Selector */}
+            <div className="flex items-center justify-center gap-4 mb-4">
+              <Select value={selectedChain} onValueChange={(value) => handleChainChange(value as ChainType)}>
+                <SelectTrigger className="w-[200px] bg-card/80 border-primary/30">
+                  <SelectValue placeholder="Select chain" />
+                </SelectTrigger>
+                <SelectContent className="bg-card border-primary/30">
+                  <SelectItem value="ethereum">
+                    <div className="flex items-center gap-2">
+                      <div className="w-3 h-3 rounded-full" style={{ backgroundColor: CHAIN_CONFIGS.ethereum.color }} />
+                      Ethereum Mainnet
+                    </div>
+                  </SelectItem>
+                  <SelectItem value="genesis">
+                    <div className="flex items-center gap-2">
+                      <div className="w-3 h-3 rounded-full" style={{ backgroundColor: CHAIN_CONFIGS.genesis.color }} />
+                      Genesis One Testnet
+                    </div>
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
             
             {/* Connection Status */}
             <div className="flex items-center justify-center gap-2 mt-4">
+              <Badge 
+                variant="outline" 
+                className="bg-card/50"
+                style={{ 
+                  borderColor: `${chainConfig.color}50`,
+                  color: chainConfig.color 
+                }}
+              >
+                <div 
+                  className="w-2 h-2 rounded-full mr-2" 
+                  style={{ backgroundColor: chainConfig.color }} 
+                />
+                {chainConfig.name}
+              </Badge>
               {error ? (
                 <Badge variant="outline" className="bg-destructive/10 text-destructive border-destructive/30">
                   <WifiOff className="w-3 h-3 mr-1" />
-                  Using cached data
+                  Using mock data
                 </Badge>
               ) : (
                 <Badge variant="outline" className="bg-primary/10 text-primary border-primary/30">
                   <Wifi className="w-3 h-3 mr-1" />
-                  Connected to testnet
+                  {selectedChain === 'ethereum' ? 'Connected via QuickNode' : 'Testnet'}
                 </Badge>
               )}
               {networkStats?.isSyncing && (
@@ -157,7 +267,9 @@ const Explorer = () => {
               <div className="relative flex-1">
                 <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                 <Input
-                  placeholder="Search by block height, tx hash, or address..."
+                  placeholder={selectedChain === 'ethereum' 
+                    ? "Search by block #, tx hash (0x...), or address (0x...)" 
+                    : "Search by block #, tx hash, or SS58 address (5...)"}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
@@ -175,14 +287,18 @@ const Explorer = () => {
             <div className="flex flex-wrap gap-2 mt-4 text-sm text-muted-foreground">
               <span>Try:</span>
               <button 
-                onClick={() => { setSearchQuery(String(blocks[0]?.height || 125847)); }}
+                onClick={() => { setSearchQuery(String(blocks[0]?.height || (selectedChain === 'ethereum' ? 21500000 : 125847))); }}
                 className="text-primary hover:underline"
               >
-                Block #{blocks[0]?.height || 125847}
+                Block #{blocks[0]?.height || (selectedChain === 'ethereum' ? 21500000 : 125847)}
               </button>
               <span>•</span>
               <button 
-                onClick={() => { setSearchQuery("5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY"); }}
+                onClick={() => { 
+                  setSearchQuery(selectedChain === 'ethereum' 
+                    ? "0x742d35Cc6634C0532925a3b844Bc9e7595f8fE04" 
+                    : "5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY"); 
+                }}
                 className="text-primary hover:underline"
               >
                 Sample Address
@@ -221,10 +337,16 @@ const Explorer = () => {
                     <span className="text-muted-foreground">Transactions</span>
                     <span>{selectedBlock.txCount}</span>
                   </div>
+                  {selectedChain === 'ethereum' && selectedBlock.gasUsed && (
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Gas Used</span>
+                      <span>{selectedBlock.gasUsed.toLocaleString()}</span>
+                    </div>
+                  )}
                 </div>
                 <div className="space-y-3">
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Miner</span>
+                    <span className="text-muted-foreground">{selectedChain === 'ethereum' ? 'Fee Recipient' : 'Miner'}</span>
                     <code className="text-sm">{truncateHash(selectedBlock.miner, 8)}</code>
                   </div>
                   <div className="flex justify-between">
@@ -233,8 +355,14 @@ const Explorer = () => {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Reward</span>
-                    <span className="text-secondary font-bold">{selectedBlock.reward} GEN1</span>
+                    <span className="text-secondary font-bold">{selectedBlock.reward} {chainConfig.symbol}</span>
                   </div>
+                  {selectedChain === 'ethereum' && selectedBlock.baseFeePerGas && (
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Base Fee</span>
+                      <span>{selectedBlock.baseFeePerGas.toFixed(2)} Gwei</span>
+                    </div>
+                  )}
                 </div>
               </div>
             </Card>
@@ -279,7 +407,7 @@ const Explorer = () => {
                     </div>
                     <div className="flex flex-col items-center">
                       <ArrowRightLeft className="w-5 h-5 text-primary mb-1" />
-                      <span className="text-lg font-bold text-secondary">{selectedTx.amount.toFixed(4)} GEN1</span>
+                      <span className="text-lg font-bold text-secondary">{formatAmount(selectedTx.amount)} {chainConfig.symbol}</span>
                     </div>
                     <div className="text-center">
                       <p className="text-xs text-muted-foreground mb-1">To</p>
@@ -289,8 +417,14 @@ const Explorer = () => {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Fee</span>
-                  <span>{selectedTx.fee.toFixed(6)} GEN1</span>
+                  <span>{selectedTx.fee.toFixed(6)} {chainConfig.symbol}</span>
                 </div>
+                {selectedChain === 'ethereum' && selectedTx.gasPrice && (
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Gas Price</span>
+                    <span>{selectedTx.gasPrice.toFixed(2)} Gwei</span>
+                  </div>
+                )}
               </div>
             </Card>
           )}
@@ -319,8 +453,8 @@ const Explorer = () => {
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   <div className="p-4 rounded-lg bg-secondary/10 border border-secondary/30 text-center">
                     <p className="text-xs text-muted-foreground mb-1">Balance</p>
-                    <p className="text-xl font-bold text-secondary">{addressInfo.balance.toFixed(4)}</p>
-                    <p className="text-xs text-muted-foreground">GEN1</p>
+                    <p className="text-xl font-bold text-secondary">{formatAmount(addressInfo.balance)}</p>
+                    <p className="text-xs text-muted-foreground">{chainConfig.symbol}</p>
                   </div>
                   <div className="p-4 rounded-lg bg-primary/10 border border-primary/30 text-center">
                     <p className="text-xs text-muted-foreground mb-1">Transactions</p>
@@ -368,8 +502,8 @@ const Explorer = () => {
               <Card className="bg-card/80 backdrop-blur-xl border-2 border-primary/20 overflow-hidden">
                 <div className="p-4 border-b border-primary/20 flex items-center justify-between">
                   <h3 className="font-bold text-foreground flex items-center gap-2">
-                    Latest Blocks
-                    {networkStats?.peerCount !== undefined && (
+                    Latest {chainConfig.name} Blocks
+                    {networkStats?.peerCount !== undefined && networkStats.peerCount > 0 && (
                       <Badge variant="outline" className="text-xs">
                         {networkStats.peerCount} peers
                       </Badge>
@@ -383,7 +517,7 @@ const Explorer = () => {
                 {isLoading ? (
                   <div className="p-12 text-center">
                     <Loader2 className="w-8 h-8 mx-auto animate-spin text-primary" />
-                    <p className="mt-4 text-muted-foreground">Loading blocks from node...</p>
+                    <p className="mt-4 text-muted-foreground">Loading blocks...</p>
                   </div>
                 ) : (
                   <div className="divide-y divide-primary/10">
@@ -407,11 +541,13 @@ const Explorer = () => {
                             </div>
                           </div>
                           <div className="text-right hidden md:block">
-                            <p className="text-sm text-muted-foreground">Miner</p>
+                            <p className="text-sm text-muted-foreground">
+                              {selectedChain === 'ethereum' ? 'Fee Recipient' : 'Miner'}
+                            </p>
                             <code className="text-xs">{truncateHash(block.miner, 6)}</code>
                           </div>
                           <div className="text-right">
-                            <p className="font-bold text-secondary">{block.reward} GEN1</p>
+                            <p className="font-bold text-secondary">{block.reward} {chainConfig.symbol}</p>
                             <p className="text-xs text-muted-foreground">{formatTime(block.timestamp)}</p>
                           </div>
                         </div>
@@ -425,7 +561,7 @@ const Explorer = () => {
             <TabsContent value="transactions">
               <Card className="bg-card/80 backdrop-blur-xl border-2 border-primary/20 overflow-hidden">
                 <div className="p-4 border-b border-primary/20 flex items-center justify-between">
-                  <h3 className="font-bold text-foreground">Latest Transactions</h3>
+                  <h3 className="font-bold text-foreground">Latest {chainConfig.name} Transactions</h3>
                   <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={refetch}>
                     <RefreshCw className="w-4 h-4 mr-2" />
                     Refresh
@@ -434,7 +570,7 @@ const Explorer = () => {
                 {isLoading ? (
                   <div className="p-12 text-center">
                     <Loader2 className="w-8 h-8 mx-auto animate-spin text-primary" />
-                    <p className="mt-4 text-muted-foreground">Loading transactions from node...</p>
+                    <p className="mt-4 text-muted-foreground">Loading transactions...</p>
                   </div>
                 ) : (
                   <div className="divide-y divide-primary/10">
@@ -457,7 +593,7 @@ const Explorer = () => {
                                 {truncateHash(tx.hash, 10)}
                               </button>
                               <p className="text-xs text-muted-foreground">
-                                Block #{tx.blockHeight}
+                                Block #{tx.blockHeight.toLocaleString()}
                               </p>
                             </div>
                           </div>
@@ -467,7 +603,7 @@ const Explorer = () => {
                             <code className="text-xs">{truncateHash(tx.to, 4)}</code>
                           </div>
                           <div className="text-right flex-shrink-0">
-                            <p className="font-bold text-secondary">{tx.amount.toFixed(4)} GEN1</p>
+                            <p className="font-bold text-secondary">{formatAmount(tx.amount)} {chainConfig.symbol}</p>
                             <p className="text-xs text-muted-foreground">{formatTime(tx.timestamp)}</p>
                           </div>
                         </div>
