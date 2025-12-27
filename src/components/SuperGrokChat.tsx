@@ -1,27 +1,101 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "sonner";
-import { Send, Bot, User, Sparkles } from "lucide-react";
+import { Send, Bot, User, Sparkles, RotateCcw } from "lucide-react";
+import { SuggestedPrompts } from "@/components/chat/SuggestedPrompts";
+import { MarkdownMessage } from "@/components/chat/MarkdownMessage";
+import { ConversationHistory, Conversation } from "@/components/chat/ConversationHistory";
 
 interface Message {
   role: 'user' | 'assistant';
   content: string;
 }
 
+const INITIAL_MESSAGE: Message = {
+  role: 'assistant',
+  content: 'Greetings. I am **SuperGrok**, your guide through the cryptographic frontier. \n\nHow may I illuminate the path of decentralization for you today? Feel free to explore the suggested topics below or ask me anything about:\n\n- 🔐 Blockchain & Cryptography\n- 📈 Market Analysis & Trading\n- 🛡️ Security Best Practices\n- ₿ Bitcoin Philosophy\n- 🌐 DeFi & Web3'
+};
+
+const STORAGE_KEY = 'supergrok-conversations';
+
+const generateId = () => `conv-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+
+const extractTitle = (messages: Message[]): string => {
+  const firstUserMessage = messages.find(m => m.role === 'user');
+  if (firstUserMessage) {
+    return firstUserMessage.content.slice(0, 50) + (firstUserMessage.content.length > 50 ? '...' : '');
+  }
+  return 'New Conversation';
+};
+
+const extractPreview = (messages: Message[]): string => {
+  const lastAssistantMessage = [...messages].reverse().find(m => m.role === 'assistant');
+  if (lastAssistantMessage) {
+    return lastAssistantMessage.content.slice(0, 100) + (lastAssistantMessage.content.length > 100 ? '...' : '');
+  }
+  return 'No messages yet';
+};
+
 export const SuperGrokChat = () => {
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      role: 'assistant',
-      content: 'Greetings. I am SuperGrok, your guide through the cryptographic frontier. How may I illuminate the path of decentralization for you today?'
-    }
-  ]);
+  const [messages, setMessages] = useState<Message[]>([INITIAL_MESSAGE]);
   const [input, setInput] = useState('');
   const [isStreaming, setIsStreaming] = useState(false);
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [currentConversationId, setCurrentConversationId] = useState<string | null>(null);
+  const [showSuggestions, setShowSuggestions] = useState(true);
   const scrollRef = useRef<HTMLDivElement>(null);
   const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/supergrok-chat`;
+
+  // Load conversations from localStorage on mount
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        setConversations(parsed.map((c: Conversation) => ({
+          ...c,
+          timestamp: new Date(c.timestamp)
+        })));
+      }
+    } catch (error) {
+      console.error('Failed to load conversations:', error);
+    }
+  }, []);
+
+  // Save conversations to localStorage whenever they change
+  const saveConversations = useCallback((convs: Conversation[]) => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(convs));
+    } catch (error) {
+      console.error('Failed to save conversations:', error);
+    }
+  }, []);
+
+  // Update current conversation in storage
+  const updateCurrentConversation = useCallback(() => {
+    if (!currentConversationId || messages.length <= 1) return;
+
+    setConversations(prev => {
+      const existing = prev.find(c => c.id === currentConversationId);
+      const updated = {
+        id: currentConversationId,
+        title: extractTitle(messages),
+        preview: extractPreview(messages),
+        timestamp: existing?.timestamp || new Date(),
+        messages
+      };
+
+      const newConvs = existing
+        ? prev.map(c => c.id === currentConversationId ? updated : c)
+        : [updated, ...prev];
+      
+      saveConversations(newConvs);
+      return newConvs;
+    });
+  }, [currentConversationId, messages, saveConversations]);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -29,8 +103,23 @@ export const SuperGrokChat = () => {
     }
   }, [messages]);
 
+  // Save conversation when messages change (debounced)
+  useEffect(() => {
+    if (messages.length > 1 && !isStreaming) {
+      const timeoutId = setTimeout(updateCurrentConversation, 500);
+      return () => clearTimeout(timeoutId);
+    }
+  }, [messages, isStreaming, updateCurrentConversation]);
+
   const streamChat = async (userMessage: string) => {
     setIsStreaming(true);
+    setShowSuggestions(false);
+    
+    // Create new conversation if needed
+    if (!currentConversationId) {
+      setCurrentConversationId(generateId());
+    }
+
     const userMsg: Message = { role: 'user', content: userMessage };
     setMessages(prev => [...prev, userMsg]);
 
@@ -115,22 +204,71 @@ export const SuperGrokChat = () => {
     await streamChat(message);
   };
 
+  const handlePromptSelect = async (prompt: string) => {
+    if (isStreaming) return;
+    await streamChat(prompt);
+  };
+
+  const handleSelectConversation = (conversation: Conversation) => {
+    setCurrentConversationId(conversation.id);
+    setMessages(conversation.messages);
+    setShowSuggestions(false);
+  };
+
+  const handleDeleteConversation = (id: string) => {
+    setConversations(prev => {
+      const newConvs = prev.filter(c => c.id !== id);
+      saveConversations(newConvs);
+      return newConvs;
+    });
+    
+    if (currentConversationId === id) {
+      handleNewChat();
+    }
+  };
+
+  const handleNewChat = () => {
+    setMessages([INITIAL_MESSAGE]);
+    setCurrentConversationId(null);
+    setShowSuggestions(true);
+  };
+
   return (
     <Card className="border-primary/20 bg-card/80 backdrop-blur-sm">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center">
-            <Sparkles className="w-6 h-6 text-primary-foreground" />
-          </div>
-          <div>
-            <div className="text-xl bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-              SuperGrok AI
+      <CardHeader className="pb-3">
+        <div className="flex items-center justify-between">
+          <CardTitle className="flex items-center gap-2">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center">
+              <Sparkles className="w-6 h-6 text-primary-foreground" />
             </div>
-            <div className="text-xs text-muted-foreground font-normal">
-              Powered by Genesis Premium+ | Integrated with 𝕏
+            <div>
+              <div className="text-xl bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+                SuperGrok AI
+              </div>
+              <div className="text-xs text-muted-foreground font-normal">
+                Powered by Genesis Premium+ | Integrated with 𝕏
+              </div>
             </div>
+          </CardTitle>
+          <div className="flex items-center gap-2">
+            <ConversationHistory
+              conversations={conversations}
+              currentConversationId={currentConversationId}
+              onSelect={handleSelectConversation}
+              onDelete={handleDeleteConversation}
+              onNewChat={handleNewChat}
+            />
+            <Button
+              variant="outline"
+              size="icon"
+              className="border-primary/20 hover:bg-primary/10"
+              onClick={handleNewChat}
+              aria-label="Start new chat"
+            >
+              <RotateCcw className="w-4 h-4" />
+            </Button>
           </div>
-        </CardTitle>
+        </div>
       </CardHeader>
       <CardContent>
         <ScrollArea ref={scrollRef} className="h-[400px] pr-4 mb-4">
@@ -141,10 +279,12 @@ export const SuperGrokChat = () => {
                 className={`flex gap-3 ${
                   message.role === 'user' ? 'justify-end' : 'justify-start'
                 }`}
+                role="article"
+                aria-label={`${message.role === 'user' ? 'Your' : 'SuperGrok'} message`}
               >
                 {message.role === 'assistant' && (
                   <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                    <Bot className="w-5 h-5 text-primary" />
+                    <Bot className="w-5 h-5 text-primary" aria-hidden="true" />
                   </div>
                 )}
                 <div
@@ -154,24 +294,37 @@ export const SuperGrokChat = () => {
                       : 'bg-muted/50 border border-primary/10'
                   }`}
                 >
-                  <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+                  <MarkdownMessage 
+                    content={message.content} 
+                    isUser={message.role === 'user'} 
+                  />
                 </div>
                 {message.role === 'user' && (
                   <div className="w-8 h-8 rounded-full bg-secondary/10 flex items-center justify-center flex-shrink-0">
-                    <User className="w-5 h-5 text-secondary" />
+                    <User className="w-5 h-5 text-secondary" aria-hidden="true" />
                   </div>
                 )}
               </div>
             ))}
             {isStreaming && (
-              <div className="flex gap-2 items-center text-sm text-muted-foreground">
+              <div className="flex gap-2 items-center text-sm text-muted-foreground" aria-live="polite">
                 <div className="w-2 h-2 bg-primary rounded-full animate-pulse" />
                 <div className="w-2 h-2 bg-primary rounded-full animate-pulse" style={{ animationDelay: '0.2s' }} />
                 <div className="w-2 h-2 bg-primary rounded-full animate-pulse" style={{ animationDelay: '0.4s' }} />
+                <span className="sr-only">SuperGrok is typing</span>
               </div>
             )}
           </div>
         </ScrollArea>
+
+        {showSuggestions && messages.length <= 1 && (
+          <div className="mb-4">
+            <SuggestedPrompts 
+              onSelect={handlePromptSelect} 
+              disabled={isStreaming} 
+            />
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="flex gap-2">
           <Input
@@ -180,11 +333,13 @@ export const SuperGrokChat = () => {
             placeholder="Ask SuperGrok about blockchain, crypto, or Genesis One..."
             className="bg-input border-primary/20"
             disabled={isStreaming}
+            aria-label="Chat message input"
           />
           <Button
             type="submit"
             disabled={!input.trim() || isStreaming}
             className="bg-primary hover:bg-primary/90"
+            aria-label="Send message"
           >
             <Send className="w-4 h-4" />
           </Button>
