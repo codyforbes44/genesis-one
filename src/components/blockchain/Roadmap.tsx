@@ -1,4 +1,5 @@
 import { CheckCircle, Circle } from 'lucide-react';
+import { useScrollAnimation } from '@/hooks/useScrollAnimation';
 
 const milestones = [
   {
@@ -28,11 +29,15 @@ const milestones = [
 ];
 
 export const Roadmap = () => {
+  const { ref, isVisible } = useScrollAnimation({ threshold: 0.1 });
+
   return (
-    <section className="py-24 bg-muted/20 relative">
+    <section ref={ref} className="py-24 bg-muted/20 relative">
       <div className="container mx-auto px-4">
         {/* Section Header */}
-        <div className="text-center mb-16">
+        <div className={`text-center mb-16 transition-all duration-700 ${
+          isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+        }`}>
           <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
             Roadmap
           </h2>
@@ -47,9 +52,10 @@ export const Roadmap = () => {
           {milestones.map((milestone, index) => (
             <div
               key={milestone.date}
-              className={`relative flex items-start gap-6 mb-12 last:mb-0 ${
+              className={`relative flex items-start gap-6 mb-12 last:mb-0 transition-all duration-500 ${
                 index % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'
-              }`}
+              } ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
+              style={{ transitionDelay: `${index * 150}ms` }}
             >
               {/* Timeline dot */}
               <div className="absolute left-4 md:left-1/2 md:-translate-x-1/2 z-10">
