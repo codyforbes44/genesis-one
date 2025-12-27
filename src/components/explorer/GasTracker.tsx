@@ -5,9 +5,10 @@ import { Fuel, TrendingUp, TrendingDown, Minus } from 'lucide-react';
 interface GasTrackerProps {
   gasPrice: number | null; // in Gwei
   chain: string;
+  tps?: number; // For Solana
 }
 
-export const GasTracker = ({ gasPrice, chain }: GasTrackerProps) => {
+export const GasTracker = ({ gasPrice, chain, tps }: GasTrackerProps) => {
   const [previousPrice, setPreviousPrice] = useState<number | null>(null);
   const [trend, setTrend] = useState<'up' | 'down' | 'stable'>('stable');
 
@@ -40,7 +41,27 @@ export const GasTracker = ({ gasPrice, chain }: GasTrackerProps) => {
   const TrendIcon = trend === 'up' ? TrendingUp : trend === 'down' ? TrendingDown : Minus;
   const trendColor = trend === 'up' ? 'text-red-400' : trend === 'down' ? 'text-green-400' : 'text-muted-foreground';
 
-  if (chain !== 'ethereum') {
+  // Solana display
+  if (chain === 'solana') {
+    return (
+      <div className="bg-card/50 backdrop-blur-sm border border-border/50 rounded-lg p-4">
+        <div className="flex items-center gap-2 mb-2">
+          <Fuel className="w-4 h-4 text-primary" />
+          <span className="text-sm font-medium text-foreground">Network Stats</span>
+        </div>
+        <div className="text-2xl font-mono font-bold text-foreground">
+          {tps?.toLocaleString() || '--'} <span className="text-sm text-muted-foreground">TPS</span>
+        </div>
+        <div className="flex items-center justify-between mt-2">
+          <span className="text-sm text-green-400">~0.00025 SOL/tx</span>
+          <span className="text-xs text-muted-foreground">Low priority fee</span>
+        </div>
+      </div>
+    );
+  }
+
+  // Non-EVM display (Genesis One)
+  if (!['ethereum', 'polygon', 'arbitrum', 'base'].includes(chain)) {
     return (
       <div className="bg-card/50 backdrop-blur-sm border border-border/50 rounded-lg p-4">
         <div className="flex items-center gap-2 mb-2">
@@ -54,6 +75,8 @@ export const GasTracker = ({ gasPrice, chain }: GasTrackerProps) => {
       </div>
     );
   }
+
+  // EVM chains (Ethereum, Polygon, Arbitrum, Base)
 
   return (
     <div className="bg-card/50 backdrop-blur-sm border border-border/50 rounded-lg p-4">

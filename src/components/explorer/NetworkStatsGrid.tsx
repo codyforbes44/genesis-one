@@ -1,6 +1,6 @@
 import { Card } from "@/components/ui/card";
-import { Boxes, ArrowRightLeft, Clock, Cpu, Fuel, Link2, type LucideIcon } from "lucide-react";
-import { ChainType, NetworkStats } from "@/hooks/useBlockchainData";
+import { Boxes, ArrowRightLeft, Clock, Cpu, Fuel, Link2, Zap, type LucideIcon } from "lucide-react";
+import { ChainType, NetworkStats, CHAIN_CONFIGS } from "@/hooks/useBlockchainData";
 
 interface NetworkStatsGridProps {
   selectedChain: ChainType;
@@ -15,8 +15,22 @@ interface StatItem {
 }
 
 export const NetworkStatsGrid = ({ selectedChain, networkStats, isLoading }: NetworkStatsGridProps) => {
+  const config = CHAIN_CONFIGS[selectedChain];
+  const isEvm = config?.isEvm;
+  
   const getStats = (): StatItem[] => {
-    if (selectedChain === 'ethereum') {
+    // Solana stats
+    if (selectedChain === 'solana') {
+      return [
+        { label: "Latest Slot", value: networkStats?.latestBlockHeight?.toLocaleString() || "—", icon: Boxes },
+        { label: "TPS", value: networkStats?.tps?.toLocaleString() || "—", icon: Zap },
+        { label: "Avg Block Time", value: networkStats?.avgBlockTime || "—", icon: Clock },
+        { label: "Transactions", value: networkStats?.totalTransactions || "—", icon: ArrowRightLeft }
+      ];
+    }
+    
+    // EVM chains (Ethereum, Polygon, Arbitrum, Base)
+    if (isEvm) {
       return [
         { label: "Latest Block", value: networkStats?.latestBlockHeight?.toLocaleString() || "—", icon: Boxes },
         { label: "Gas Price", value: networkStats?.gasPrice ? `${networkStats.gasPrice.toFixed(1)} Gwei` : "—", icon: Fuel },
@@ -24,6 +38,8 @@ export const NetworkStatsGrid = ({ selectedChain, networkStats, isLoading }: Net
         { label: "Chain ID", value: networkStats?.chainId?.toString() || "—", icon: Link2 }
       ];
     }
+    
+    // Genesis One / other chains
     return [
       { label: "Latest Block", value: networkStats?.latestBlockHeight?.toLocaleString() || "—", icon: Boxes },
       { label: "Transactions", value: networkStats?.totalTransactions || "—", icon: ArrowRightLeft },
