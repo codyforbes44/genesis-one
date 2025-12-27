@@ -8,3 +8,6 @@ verify_jwt = false
 
 [functions.wallet-auth]
 verify_jwt = false
+
+[functions.x-sentiment]
+verify_jwt = false
