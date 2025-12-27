@@ -6,6 +6,7 @@ import { Roadmap } from '@/components/blockchain/Roadmap';
 import { TechSpecs } from '@/components/blockchain/TechSpecs';
 import { GetInvolved } from '@/components/blockchain/GetInvolved';
 import { BlockchainFooter } from '@/components/blockchain/BlockchainFooter';
+import { ScrollToTop } from '@/components/blockchain/ScrollToTop';
 
 const BlockchainHome = () => {
   return (
@@ -37,6 +38,9 @@ const BlockchainHome = () => {
       
       {/* Footer */}
       <BlockchainFooter />
+      
+      {/* Scroll to top */}
+      <ScrollToTop />
     </div>
   );
 };
