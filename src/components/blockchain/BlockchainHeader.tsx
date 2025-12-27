@@ -70,13 +70,20 @@ export const BlockchainHeader = () => {
                 href={link.href}
                 target={link.external ? '_blank' : undefined}
                 rel={link.external ? 'noopener noreferrer' : undefined}
-                className={`text-sm transition-colors duration-200 ${
+                className={`relative text-sm transition-colors duration-200 py-1 ${
                   !link.external && activeSection === link.id
                     ? 'text-primary font-medium'
                     : 'text-muted-foreground hover:text-primary'
                 }`}
               >
                 {link.label}
+                <span
+                  className={`absolute bottom-0 left-0 h-0.5 bg-primary transition-all duration-300 ${
+                    !link.external && activeSection === link.id
+                      ? 'w-full'
+                      : 'w-0 group-hover:w-full'
+                  }`}
+                />
               </a>
             ))}
           </nav>
