@@ -1,5 +1,6 @@
 import { Github, Twitter, MessageSquare, Shield } from "lucide-react";
 import { Link } from "react-router-dom";
+import { XVerifiedBadge } from "@/components/XVerifiedBadge";
 
 export const Footer = () => {
   return (
@@ -20,13 +21,16 @@ export const Footer = () => {
             </p>
             <div className="flex gap-3">
               <a
-                href="https://twitter.com/genesisone"
+                href="https://x.com/Genesis1io"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-10 h-10 rounded-lg bg-primary/10 hover:bg-primary/20 flex items-center justify-center transition-all duration-300 hover:scale-110"
-                aria-label="Twitter"
+                className="group relative w-10 h-10 rounded-lg bg-gradient-to-br from-amber-500/20 to-yellow-600/20 hover:from-amber-500/30 hover:to-yellow-600/30 flex items-center justify-center transition-all duration-300 hover:scale-110 border border-amber-500/30"
+                aria-label="X (Twitter) - Verified Organization"
               >
-                <Twitter className="w-5 h-5 text-primary" />
+                <Twitter className="w-5 h-5 text-amber-500" />
+                <div className="absolute -top-1 -right-1">
+                  <XVerifiedBadge size="sm" />
+                </div>
               </a>
               <a
                 href="https://github.com/genesisone"
@@ -46,6 +50,11 @@ export const Footer = () => {
               >
                 <MessageSquare className="w-5 h-5 text-primary" />
               </a>
+            </div>
+            {/* Verified Badge */}
+            <div className="flex items-center gap-2 pt-2">
+              <XVerifiedBadge size="md" showLabel />
+              <span className="text-xs text-muted-foreground">on X</span>
             </div>
           </div>
 

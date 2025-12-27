@@ -1,4 +1,4 @@
-import { Lightbulb, TrendingUp, Shield, Coins, BookOpen, Zap } from "lucide-react";
+import { Lightbulb, TrendingUp, Shield, Coins, Twitter, Zap, Newspaper, Radio } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface SuggestedPromptsProps {
@@ -8,29 +8,39 @@ interface SuggestedPromptsProps {
 
 const SUGGESTED_PROMPTS = [
   {
-    icon: TrendingUp,
-    label: "Market Analysis",
-    prompt: "What are the current key trends in the cryptocurrency market that I should be aware of?"
+    icon: Radio,
+    label: "Live BTC News",
+    prompt: "What's the latest breaking news on Bitcoin in the last 24 hours?"
   },
   {
-    icon: Shield,
-    label: "Security Best Practices",
-    prompt: "What are the essential security practices for protecting my crypto assets and private keys?"
+    icon: Twitter,
+    label: "X Crypto Sentiment",
+    prompt: "What are crypto influencers on X saying about the market today? Analyze the current sentiment."
+  },
+  {
+    icon: TrendingUp,
+    label: "ETH Price Analysis",
+    prompt: "What's the current Ethereum price action and what are analysts saying about it on X?"
+  },
+  {
+    icon: Newspaper,
+    label: "DeFi News",
+    prompt: "What are the top DeFi news stories and developments from the past week?"
   },
   {
     icon: Coins,
-    label: "DeFi Strategies",
-    prompt: "Explain the most effective DeFi strategies for yield optimization while managing risk."
+    label: "Altcoin Buzz",
+    prompt: "Which altcoins are trending on X right now and why? Include recent posts from verified accounts."
   },
   {
-    icon: BookOpen,
-    label: "Bitcoin Philosophy",
-    prompt: "What is the cypherpunk philosophy behind Bitcoin and why does it matter for digital sovereignty?"
+    icon: Shield,
+    label: "Security Alerts",
+    prompt: "Are there any recent crypto security incidents, hacks, or scam warnings I should know about?"
   },
   {
     icon: Zap,
-    label: "Layer 2 Solutions",
-    prompt: "Compare the major Layer 2 scaling solutions and their trade-offs for Ethereum and Bitcoin."
+    label: "Layer 2 Updates",
+    prompt: "What are the latest developments in Layer 2 solutions for Bitcoin and Ethereum?"
   },
   {
     icon: Lightbulb,
@@ -43,9 +53,9 @@ export const SuggestedPrompts = ({ onSelect, disabled }: SuggestedPromptsProps) 
   return (
     <div className="space-y-3">
       <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
-        Suggested Topics
+        Real-Time Intelligence
       </p>
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
         {SUGGESTED_PROMPTS.map((item, index) => (
           <Button
             key={index}

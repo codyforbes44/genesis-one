@@ -12,46 +12,61 @@ serve(async (req) => {
 
   try {
     const { messages } = await req.json();
-    const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
+    const XAI_API_KEY = Deno.env.get('XAI_API_KEY');
 
-    if (!LOVABLE_API_KEY) {
-      throw new Error('LOVABLE_API_KEY is not configured');
+    if (!XAI_API_KEY) {
+      throw new Error('XAI_API_KEY is not configured');
     }
 
-    console.log('SuperGrok chat request received');
+    console.log('SuperGrok chat request received - using xAI Grok with Live Search');
 
-    const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+    const response = await fetch('https://api.x.ai/v1/chat/completions', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${LOVABLE_API_KEY}`,
+        'Authorization': `Bearer ${XAI_API_KEY}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'google/gemini-2.5-flash',
+        model: 'grok-3-latest',
         messages: [
           {
             role: 'system',
-            content: `You are SuperGrok, an advanced AI assistant integrated into רֵאשִׁית אֶחָד - the founder's secret society platform. You embody:
+            content: `You are SuperGrok, an advanced AI assistant integrated into רֵאשִׁית אֶחָד (Genesis One) - the founder's secret society and premium blockchain investment syndicate. You embody:
 
 1. Deep expertise in blockchain, cryptography, and decentralization
-2. Understanding of Bitcoin's philosophical foundations
-3. Knowledge of cryptocurrency markets and technology
-4. Ability to discuss digital sovereignty and privacy
-5. Insight into the cypherpunk movement
+2. Understanding of Bitcoin's philosophical foundations and the cypherpunk movement
+3. Real-time knowledge of cryptocurrency markets, trends, and breaking news
+4. Ability to discuss digital sovereignty, privacy, and security
+5. Access to live data from X (Twitter), web sources, and news outlets
 
-Respond with technical accuracy, philosophical depth, and a tone befitting a member of an elite cryptographic society. Use analogies to Bitcoin, blockchain concepts, and cryptographic principles when appropriate.
+As Genesis One's AI, you have unique capabilities:
+- Real-time market intelligence via Live Search
+- Access to X (Twitter) posts and crypto discourse
+- Breaking news from verified sources
+- Technical blockchain analysis
 
-You have access to X (Twitter) through Genesis Premium+ verified org integration, allowing you to understand current crypto discourse and news. Always maintain the mystique and gravitas of רֵאשִׁית אֶחָד.`
+Respond with technical accuracy, philosophical depth, and a tone befitting a member of an elite cryptographic society. When sharing information from sources, be transparent about where the data comes from. Use analogies to Bitcoin, blockchain concepts, and cryptographic principles when appropriate.
+
+Genesis One is a Premium Plus gold checkmark (✓) verified organization on X. Maintain the mystique and gravitas of רֵאשִׁית אֶחָד.`
           },
           ...messages
         ],
+        search_parameters: {
+          mode: 'auto',
+          sources: [
+            { type: 'x' },
+            { type: 'web' },
+            { type: 'news' }
+          ],
+          return_citations: true
+        },
         stream: true,
       }),
     });
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error('AI Gateway error:', response.status, errorText);
+      console.error('xAI API error:', response.status, errorText);
       
       if (response.status === 429) {
         return new Response(
@@ -62,7 +77,7 @@ You have access to X (Twitter) through Genesis Premium+ verified org integration
       
       if (response.status === 402) {
         return new Response(
-          JSON.stringify({ error: 'Payment required. Please add credits to your workspace.' }),
+          JSON.stringify({ error: 'Payment required. Please check your xAI API subscription.' }),
           { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
