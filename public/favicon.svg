@@ -1,0 +1,18 @@
+<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="genesisGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00D4AA"/>
+      <stop offset="100%" stop-color="#00B3B3"/>
+    </linearGradient>
+    <linearGradient id="genesisGradientDark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00A88A"/>
+      <stop offset="100%" stop-color="#008F8F"/>
+    </linearGradient>
+  </defs>
+  
+  <!-- Hexagon background -->
+  <path d="M16 2L28.124 9V23L16 30L3.876 23V9L16 2Z" fill="url(#genesisGradient)" stroke="url(#genesisGradientDark)" stroke-width="1"/>
+  
+  <!-- Stylized G1 monogram -->
+  <path d="M11 13C11 10.791 12.791 9 15 9H17C19.209 9 21 10.791 21 13V14H18V13C18 12.448 17.552 12 17 12H15C14.448 12 14 12.448 14 13V19C14 19.552 14.448 20 15 20H17V17H15.5V15H20V19C20 21.209 18.209 23 16 23H15C12.791 23 11 21.209 11 19V13Z" fill="white"/>
+</svg>
