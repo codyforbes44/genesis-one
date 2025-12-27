@@ -168,9 +168,9 @@ export function ChainSelector({
                   background: isActive 
                     ? `linear-gradient(135deg, ${chain.color}15, ${chain.color}05)` 
                     : isOffline
-                    ? 'linear-gradient(135deg, hsl(var(--muted)/0.3), hsl(var(--muted)/0.1))'
+                    ? 'linear-gradient(135deg, hsl(var(--muted) / 0.3), hsl(var(--muted) / 0.1))'
                     : undefined,
-                  borderColor: isActive ? chain.color : isOffline ? 'hsl(var(--destructive)/0.3)' : undefined,
+                  borderColor: isActive ? chain.color : isOffline ? 'hsl(var(--destructive) / 0.3)' : undefined,
                   boxShadow: isActive ? `0 4px 20px ${chain.color}30` : undefined
                 }}
                 whileHover={{ scale: (isLoading || isOffline) ? 1 : 1.02 }}
