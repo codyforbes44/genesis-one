@@ -4,116 +4,116 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Book, Search, ChevronRight, Code, Wallet, Shield, Zap, TrendingUp, Users, Settings } from "lucide-react";
+import { Book, Search, ChevronRight, Code, Server, Shield, Zap, GitBranch, Database, Terminal, FileCode, ExternalLink, Cpu } from "lucide-react";
 
 const Documentation = () => {
   const [searchQuery, setSearchQuery] = useState("");
 
   const sections = [
     {
-      icon: Book,
-      title: "Getting Started",
-      description: "Complete onboarding guide for new members",
+      icon: Server,
+      title: "Running a Node",
+      description: "Set up and operate a Genesis One full node",
       articles: [
-        "Platform Overview & Navigation",
-        "Account Setup & KYC Process",
-        "Membership Tier Benefits",
-        "First Steps After Approval",
-        "Security Best Practices"
+        "System Requirements & Prerequisites",
+        "Quick Start Guide",
+        "Node Configuration Options",
+        "Connecting to Testnet",
+        "Syncing & Troubleshooting"
       ]
     },
     {
-      icon: Wallet,
-      title: "Wallet Management",
-      description: "Multi-chain wallet integration and custody",
+      icon: Cpu,
+      title: "Mining Setup",
+      description: "Start mining GEN1 with SHA-256 hardware",
       articles: [
-        "Connecting Your Wallet",
-        "Multi-Chain Support Guide",
-        "Hardware Wallet Integration",
-        "Transaction Security",
-        "Gas Optimization Strategies"
-      ]
-    },
-    {
-      icon: TrendingUp,
-      title: "Investment Tools",
-      description: "Platform features for deal flow and analysis",
-      articles: [
-        "Deal Flow Dashboard",
-        "Due Diligence Framework",
-        "Portfolio Tracking",
-        "Performance Analytics",
-        "Co-Investment Process"
+        "Mining Hardware Requirements",
+        "Solo Mining Configuration",
+        "Pool Mining Guide",
+        "Optimizing Hashrate",
+        "Mining Economics & Halving"
       ]
     },
     {
       icon: Code,
-      title: "Trading & Automation",
-      description: "AI trading bots and automated strategies",
+      title: "Developer Tools",
+      description: "Build on Genesis One with Substrate pallets",
       articles: [
-        "Creating Trading Bots",
-        "Strategy Configuration",
-        "Risk Parameters",
-        "Backtesting Tools",
-        "Performance Monitoring"
+        "Development Environment Setup",
+        "Substrate Pallet Development",
+        "Smart Contract Patterns",
+        "Testing & Debugging",
+        "Deployment Guide"
       ]
     },
     {
-      icon: Zap,
-      title: "Token Launchpad",
-      description: "Launch and manage token projects",
+      icon: Terminal,
+      title: "RPC API Reference",
+      description: "Interact with the chain programmatically",
       articles: [
-        "Creating Token Launches",
-        "Tokenomics Planning",
-        "Liquidity Management",
-        "Marketing Tools",
-        "Compliance Guidelines"
+        "API Authentication",
+        "JSON-RPC Methods",
+        "WebSocket Subscriptions",
+        "Query Chain State",
+        "Submit Transactions"
+      ]
+    },
+    {
+      icon: GitBranch,
+      title: "Cross-Chain Bridges",
+      description: "Bridge assets between chains",
+      articles: [
+        "Bridge Architecture Overview",
+        "Solana Bridge Integration",
+        "Ethereum Bridge Integration",
+        "Asset Wrapping & Unwrapping",
+        "Security Considerations"
+      ]
+    },
+    {
+      icon: Database,
+      title: "Restitution System",
+      description: "Fraud recovery and victim claims",
+      articles: [
+        "Restitution Registry Overview",
+        "Submitting Claims",
+        "Verification Process",
+        "Clawback Mechanisms",
+        "Arbitration Procedures"
       ]
     },
     {
       icon: Shield,
-      title: "Security & Compliance",
-      description: "Platform security and regulatory compliance",
+      title: "Security Guidelines",
+      description: "Best practices for secure development",
       articles: [
-        "Two-Factor Authentication",
-        "API Key Management",
-        "Data Privacy Controls",
-        "Regulatory Compliance",
-        "Audit Reports"
+        "Security Audit Checklist",
+        "Common Vulnerability Patterns",
+        "Safe Transaction Handling",
+        "Key Management",
+        "Bug Bounty Program"
       ]
     },
     {
-      icon: Users,
-      title: "Network & Community",
-      description: "Connecting with members and resources",
+      icon: FileCode,
+      title: "Protocol Specifications",
+      description: "Technical documentation of GEN1 internals",
       articles: [
-        "Member Directory",
-        "Private Forums",
-        "Event Calendar",
-        "Mentorship Program",
-        "Referral System"
-      ]
-    },
-    {
-      icon: Settings,
-      title: "API & Integrations",
-      description: "Developer documentation and API access",
-      articles: [
-        "API Authentication",
-        "REST API Reference",
-        "WebSocket Feeds",
-        "Third-Party Integrations",
-        "Rate Limits & Quotas"
+        "Consensus Mechanism",
+        "Block Structure",
+        "Transaction Lifecycle",
+        "State Transition Function",
+        "Network Protocol"
       ]
     }
   ];
 
   const quickLinks = [
-    { title: "Platform Status", url: "#" },
-    { title: "API Documentation", url: "#" },
-    { title: "Video Tutorials", url: "#" },
-    { title: "FAQ", url: "#" },
-    { title: "Contact Support", url: "#" }
+    { title: "Whitepaper", url: "/whitepaper" },
+    { title: "GitHub Repository", url: "https://github.com" },
+    { title: "Testnet Faucet", url: "#" },
+    { title: "Block Explorer", url: "#" },
+    { title: "Discord Community", url: "#" }
   ];
 
   return (
@@ -126,13 +126,13 @@ const Documentation = () => {
           <div className="text-center mb-12 pt-16">
             <Badge className="mb-6 px-6 py-2 text-sm font-semibold bg-primary/10 text-primary border-primary/30">
               <Book className="w-4 h-4 mr-2" />
-              DOCUMENTATION
+              DEVELOPER DOCS
             </Badge>
             <h1 className="text-5xl md:text-7xl font-bold mb-6 bg-gradient-to-r from-primary via-accent to-secondary bg-clip-text text-transparent">
-              Platform Guide
+              Documentation
             </h1>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              Comprehensive documentation for all Genesis One features and tools
+              Everything you need to build on Genesis One
             </p>
           </div>
 
@@ -152,12 +152,42 @@ const Documentation = () => {
           {/* Quick Links */}
           <div className="flex flex-wrap gap-4 justify-center mb-12">
             {quickLinks.map((link, i) => (
-              <Button key={i} variant="outline" className="border-primary/30 hover:border-secondary/50">
+              <Button 
+                key={i} 
+                variant="outline" 
+                className="border-primary/30 hover:border-accent/50"
+                onClick={() => {
+                  if (link.url.startsWith('http')) {
+                    window.open(link.url, '_blank');
+                  } else {
+                    window.location.href = link.url;
+                  }
+                }}
+              >
                 {link.title}
-                <ChevronRight className="w-4 h-4 ml-2" />
+                <ExternalLink className="w-4 h-4 ml-2" />
               </Button>
             ))}
           </div>
+
+          {/* Getting Started Banner */}
+          <Card className="p-8 mb-12 bg-gradient-to-br from-primary/10 to-accent/5 border-2 border-primary/30">
+            <div className="flex flex-col md:flex-row items-center gap-6">
+              <div className="w-20 h-20 rounded-2xl bg-primary/20 flex items-center justify-center flex-shrink-0">
+                <Zap className="w-10 h-10 text-primary" />
+              </div>
+              <div className="flex-1 text-center md:text-left">
+                <h2 className="text-2xl font-bold text-foreground mb-2">New to Genesis One?</h2>
+                <p className="text-muted-foreground mb-4">
+                  Start with our 5-minute quickstart guide to run your first node and interact with the network.
+                </p>
+                <Button className="bg-primary hover:bg-primary/90">
+                  Start Building
+                  <ChevronRight className="w-4 h-4 ml-2" />
+                </Button>
+              </div>
+            </div>
+          </Card>
 
           {/* Documentation Sections */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
@@ -195,19 +225,19 @@ const Documentation = () => {
           </div>
 
           {/* Additional Resources */}
-          <Card className="p-12 bg-gradient-to-br from-primary/10 to-accent/5 border-2 border-primary/30 text-center">
+          <Card className="p-12 bg-card/80 backdrop-blur-xl border-2 border-primary/30 text-center">
             <h3 className="text-3xl font-bold mb-4 text-foreground">
-              Need Additional Help?
+              Need Help?
             </h3>
             <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
-              Our support team is available 24/7 for Pioneer and Architect members
+              Join our developer community on Discord or open an issue on GitHub
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg" className="bg-primary hover:bg-primary/90 font-bold px-10">
-                Contact Support
+                Join Discord
               </Button>
               <Button size="lg" variant="outline" className="border-2 border-accent/50 hover:border-accent font-semibold px-10">
-                Schedule Onboarding Call
+                GitHub Issues
               </Button>
             </div>
           </Card>
