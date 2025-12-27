@@ -1,36 +1,13 @@
-import { useState, useEffect } from "react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Card } from "@/components/ui/card";
 import { Compass, Zap, Shield, TrendingUp } from "lucide-react";
 import { AppBrowser } from "@/components/discover/AppBrowser";
-import { supabase } from "@/integrations/supabase/client";
-import { useNavigate } from "react-router-dom";
+import { useSession } from "@/hooks/useSession";
 
 const Discover = () => {
-  const navigate = useNavigate();
-  const [user, setUser] = useState<any>(null);
+  const { user, loading } = useSession({ redirectOnUnauthenticated: "/auth" });
 
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (!session) {
-        navigate("/auth");
-      } else {
-        setUser(session.user);
-      }
-    });
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!session) {
-        navigate("/auth");
-      } else {
-        setUser(session.user);
-      }
-    });
-
-    return () => subscription.unsubscribe();
-  }, [navigate]);
-
-  if (!user) return null;
+  if (loading || !user) return null;
 
   return (
     <MainLayout className="cyber-grid">

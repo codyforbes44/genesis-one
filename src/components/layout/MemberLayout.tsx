@@ -1,11 +1,10 @@
-import { ReactNode, useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
+import { ReactNode } from "react";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { MemberSidebar } from "./MemberSidebar";
 import { MemberHeader } from "./MemberHeader";
 import { Footer } from "@/components/Footer";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useSession } from "@/hooks/useSession";
 
 interface MemberLayoutProps {
   children: ReactNode;
@@ -14,32 +13,8 @@ interface MemberLayoutProps {
 }
 
 export const MemberLayout = ({ children, title, description }: MemberLayoutProps) => {
-  const navigate = useNavigate();
   const isMobile = useIsMobile();
-  const [user, setUser] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (!session) {
-        navigate("/auth");
-      } else {
-        setUser(session.user);
-        setLoading(false);
-      }
-    });
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!session) {
-        navigate("/auth");
-      } else {
-        setUser(session.user);
-        setLoading(false);
-      }
-    });
-
-    return () => subscription.unsubscribe();
-  }, [navigate]);
+  const { user, loading } = useSession({ redirectOnUnauthenticated: "/auth" });
 
   if (loading) {
     return (
