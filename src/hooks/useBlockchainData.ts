@@ -200,13 +200,16 @@ const parseEthTransaction = (tx: {
   };
 };
 
+// Track which chains are known to be offline
+export const OFFLINE_CHAINS: Set<ChainType> = new Set(['genesis']);
+
 export function useBlockchainData(autoRefresh = true, refreshInterval = 10000): UseBlockchainDataReturn {
   const [blocks, setBlocks] = useState<Block[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [networkStats, setNetworkStats] = useState<NetworkStats | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [selectedChain, setSelectedChain] = useState<ChainType>('genesis');
+  const [selectedChain, setSelectedChain] = useState<ChainType>('ethereum');
 
   const chainConfig = CHAIN_CONFIGS[selectedChain];
 

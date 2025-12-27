@@ -1,8 +1,9 @@
 import { motion } from "framer-motion";
-import { ChainType, CHAIN_CONFIGS, NetworkStats } from "@/hooks/useBlockchainData";
-import { Check, Zap, Globe, Wifi, WifiOff, Loader2, Activity, Clock } from "lucide-react";
+import { ChainType, CHAIN_CONFIGS, OFFLINE_CHAINS } from "@/hooks/useBlockchainData";
+import { Check, Zap, Globe, Wifi, WifiOff, Loader2, Activity, Clock, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface NetworkHealth {
   isConnected: boolean;
@@ -143,107 +144,157 @@ export function ChainSelector({
   const chains = Object.values(CHAIN_CONFIGS);
 
   return (
-    <div className="flex flex-col items-center gap-4">
-      <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
-        {chains.map((chain) => {
-          const isActive = selectedChain === chain.id;
-          
-          return (
-            <motion.button
-              key={chain.id}
-              onClick={() => !isLoading && onChainChange(chain.id)}
-              disabled={isLoading}
-              className={cn(
-                "relative flex items-center gap-3 px-6 py-4 rounded-xl border-2 transition-all duration-300",
-                "min-w-[200px] group",
-                isActive
-                  ? "border-transparent shadow-lg"
-                  : "border-border/50 bg-card/50 hover:border-primary/30 hover:bg-card/80",
-                isLoading && "opacity-50 cursor-not-allowed"
-              )}
-              style={{
-                background: isActive 
-                  ? `linear-gradient(135deg, ${chain.color}15, ${chain.color}05)` 
-                  : undefined,
-                borderColor: isActive ? chain.color : undefined,
-                boxShadow: isActive ? `0 4px 20px ${chain.color}30` : undefined
-              }}
-              whileHover={{ scale: isLoading ? 1 : 1.02 }}
-              whileTap={{ scale: isLoading ? 1 : 0.98 }}
-            >
-              {/* Active glow effect */}
-              {isActive && (
-                <motion.div
-                  className="absolute inset-0 rounded-xl opacity-20"
-                  style={{ background: `radial-gradient(circle at center, ${chain.color}, transparent 70%)` }}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 0.2 }}
-                  transition={{ duration: 0.3 }}
-                />
-              )}
-              
-              {/* Chain icon with color */}
-              <div 
+    <TooltipProvider>
+      <div className="flex flex-col items-center gap-4">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+          {chains.map((chain) => {
+            const isActive = selectedChain === chain.id;
+            const isOffline = OFFLINE_CHAINS.has(chain.id);
+            
+            const button = (
+              <motion.button
+                key={chain.id}
+                onClick={() => !isLoading && !isOffline && onChainChange(chain.id)}
+                disabled={isLoading || isOffline}
                 className={cn(
-                  "flex items-center justify-center w-10 h-10 rounded-lg transition-all duration-300",
-                  isActive ? "text-white" : "text-muted-foreground group-hover:text-foreground"
+                  "relative flex items-center gap-3 px-6 py-4 rounded-xl border-2 transition-all duration-300",
+                  "min-w-[200px] group",
+                  isActive
+                    ? "border-transparent shadow-lg"
+                    : "border-border/50 bg-card/50 hover:border-primary/30 hover:bg-card/80",
+                  (isLoading || isOffline) && "opacity-60 cursor-not-allowed"
                 )}
-                style={{ 
-                  backgroundColor: isActive ? chain.color : `${chain.color}20`,
-                  color: isActive ? 'white' : chain.color
+                style={{
+                  background: isActive 
+                    ? `linear-gradient(135deg, ${chain.color}15, ${chain.color}05)` 
+                    : isOffline
+                    ? 'linear-gradient(135deg, hsl(var(--muted)/0.3), hsl(var(--muted)/0.1))'
+                    : undefined,
+                  borderColor: isActive ? chain.color : isOffline ? 'hsl(var(--destructive)/0.3)' : undefined,
+                  boxShadow: isActive ? `0 4px 20px ${chain.color}30` : undefined
                 }}
+                whileHover={{ scale: (isLoading || isOffline) ? 1 : 1.02 }}
+                whileTap={{ scale: (isLoading || isOffline) ? 1 : 0.98 }}
               >
-                {chainIcons[chain.id]}
-              </div>
-              
-              {/* Chain info */}
-              <div className="flex flex-col items-start text-left">
-                <span className={cn(
-                  "font-semibold transition-colors duration-300",
-                  isActive ? "text-foreground" : "text-muted-foreground group-hover:text-foreground"
-                )}>
-                  {chain.name}
-                </span>
-                <span className="text-xs text-muted-foreground">
-                  {chainDescriptions[chain.id]} • {chain.symbol}
-                </span>
-              </div>
-              
-              {/* Active indicator */}
-              {isActive && (
-                <motion.div
-                  className="absolute -top-1 -right-1 flex items-center justify-center w-6 h-6 rounded-full text-white shadow-lg"
-                  style={{ backgroundColor: chain.color }}
-                  initial={{ scale: 0, rotate: -180 }}
-                  animate={{ scale: 1, rotate: 0 }}
-                  transition={{ type: "spring", stiffness: 500, damping: 25 }}
+                {/* Active glow effect */}
+                {isActive && !isOffline && (
+                  <motion.div
+                    className="absolute inset-0 rounded-xl opacity-20"
+                    style={{ background: `radial-gradient(circle at center, ${chain.color}, transparent 70%)` }}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 0.2 }}
+                    transition={{ duration: 0.3 }}
+                  />
+                )}
+                
+                {/* Chain icon with color */}
+                <div 
+                  className={cn(
+                    "flex items-center justify-center w-10 h-10 rounded-lg transition-all duration-300",
+                    isOffline 
+                      ? "bg-muted text-muted-foreground"
+                      : isActive 
+                        ? "text-white" 
+                        : "text-muted-foreground group-hover:text-foreground"
+                  )}
+                  style={!isOffline ? { 
+                    backgroundColor: isActive ? chain.color : `${chain.color}20`,
+                    color: isActive ? 'white' : chain.color
+                  } : undefined}
                 >
-                  <Check className="w-3.5 h-3.5" strokeWidth={3} />
-                </motion.div>
-              )}
+                  {chainIcons[chain.id]}
+                </div>
+                
+                {/* Chain info */}
+                <div className="flex flex-col items-start text-left">
+                  <span className={cn(
+                    "font-semibold transition-colors duration-300",
+                    isOffline
+                      ? "text-muted-foreground"
+                      : isActive 
+                        ? "text-foreground" 
+                        : "text-muted-foreground group-hover:text-foreground"
+                  )}>
+                    {chain.name}
+                  </span>
+                  <span className="text-xs text-muted-foreground flex items-center gap-1">
+                    {isOffline ? (
+                      <>
+                        <WifiOff className="w-3 h-3 text-destructive" />
+                        <span className="text-destructive">Offline</span>
+                      </>
+                    ) : (
+                      <>
+                        {chainDescriptions[chain.id]} • {chain.symbol}
+                      </>
+                    )}
+                  </span>
+                </div>
+                
+                {/* Active indicator */}
+                {isActive && !isOffline && (
+                  <motion.div
+                    className="absolute -top-1 -right-1 flex items-center justify-center w-6 h-6 rounded-full text-white shadow-lg"
+                    style={{ backgroundColor: chain.color }}
+                    initial={{ scale: 0, rotate: -180 }}
+                    animate={{ scale: 1, rotate: 0 }}
+                    transition={{ type: "spring", stiffness: 500, damping: 25 }}
+                  >
+                    <Check className="w-3.5 h-3.5" strokeWidth={3} />
+                  </motion.div>
+                )}
 
-              {/* Pulse animation for active chain */}
-              {isActive && (
-                <motion.div
-                  className="absolute inset-0 rounded-xl border-2"
-                  style={{ borderColor: chain.color }}
-                  initial={{ opacity: 0.5, scale: 1 }}
-                  animate={{ opacity: 0, scale: 1.05 }}
-                  transition={{ duration: 1.5, repeat: Infinity, ease: "easeOut" }}
-                />
-              )}
-            </motion.button>
-          );
-        })}
+                {/* Offline indicator */}
+                {isOffline && (
+                  <motion.div
+                    className="absolute -top-1 -right-1 flex items-center justify-center w-6 h-6 rounded-full bg-destructive text-destructive-foreground shadow-lg"
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ type: "spring", stiffness: 500, damping: 25 }}
+                  >
+                    <AlertTriangle className="w-3.5 h-3.5" strokeWidth={2.5} />
+                  </motion.div>
+                )}
+
+                {/* Pulse animation for active chain */}
+                {isActive && !isOffline && (
+                  <motion.div
+                    className="absolute inset-0 rounded-xl border-2"
+                    style={{ borderColor: chain.color }}
+                    initial={{ opacity: 0.5, scale: 1 }}
+                    animate={{ opacity: 0, scale: 1.05 }}
+                    transition={{ duration: 1.5, repeat: Infinity, ease: "easeOut" }}
+                  />
+                )}
+              </motion.button>
+            );
+
+            // Wrap offline chains in tooltip
+            if (isOffline) {
+              return (
+                <Tooltip key={chain.id}>
+                  <TooltipTrigger asChild>
+                    {button}
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" className="max-w-[200px]">
+                    <p className="text-sm">{chain.name} testnet is currently offline. Try Ethereum instead.</p>
+                  </TooltipContent>
+                </Tooltip>
+              );
+            }
+
+            return button;
+          })}
+        </div>
+
+        {/* Network Health Indicators */}
+        <NetworkHealthIndicator 
+          health={networkHealth}
+          isActive={true}
+          chainColor={CHAIN_CONFIGS[selectedChain].color}
+          error={error}
+        />
       </div>
-
-      {/* Network Health Indicators */}
-      <NetworkHealthIndicator 
-        health={networkHealth}
-        isActive={true}
-        chainColor={CHAIN_CONFIGS[selectedChain].color}
-        error={error}
-      />
-    </div>
+    </TooltipProvider>
   );
 }
