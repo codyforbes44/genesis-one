@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import genesisLogo from "@/assets/chains/genesis.svg";
 
 export const PageLoader = () => {
   const [isLoading, setIsLoading] = useState(true);
@@ -23,8 +24,13 @@ export const PageLoader = () => {
     >
       <div className="flex flex-col items-center gap-6">
         {/* Animated logo/text */}
-        <div className="relative">
-          <h1 className="font-serif text-4xl md:text-5xl font-semibold text-foreground tracking-wide animate-pulse">
+        <div className="relative flex flex-col items-center">
+          <img 
+            src={genesisLogo} 
+            alt="Genesis One" 
+            className="w-16 h-16 md:w-20 md:h-20 animate-pulse drop-shadow-[0_0_20px_rgba(0,212,170,0.5)]"
+          />
+          <h1 className="font-serif text-3xl md:text-4xl font-semibold text-foreground tracking-wide mt-4">
             רֵאשִׁית אֶחָד
           </h1>
           <span className="block text-center text-sm text-muted-foreground tracking-widest uppercase mt-2">

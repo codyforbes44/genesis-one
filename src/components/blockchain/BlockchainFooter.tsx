@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { FileText, Github, Search, Mail, Play } from 'lucide-react';
 import { NodeSetupModal } from './NodeSetupModal';
+import genesisLogo from "@/assets/chains/genesis.svg";
 
 const footerLinks = [
   { label: 'Whitepaper', href: '/whitepaper', icon: FileText },
@@ -34,11 +35,18 @@ export const BlockchainFooter = () => {
       <div className="container mx-auto px-4 py-12">
         <div className="flex flex-col md:flex-row items-center justify-between gap-8">
           {/* Branding */}
-          <div className="text-center md:text-left">
-            <h3 className="font-serif text-xl font-semibold text-foreground mb-1">
-              רֵאשִׁית אֶחָד
-            </h3>
-            <p className="text-sm text-muted-foreground">Genesis One</p>
+          <div className="flex items-center gap-3 text-center md:text-left">
+            <img 
+              src={genesisLogo} 
+              alt="Genesis One" 
+              className="w-10 h-10"
+            />
+            <div>
+              <h3 className="font-serif text-xl font-semibold text-foreground mb-1">
+                רֵאשִׁית אֶחָד
+              </h3>
+              <p className="text-sm text-muted-foreground">Genesis One</p>
+            </div>
           </div>
 
           {/* Links */}

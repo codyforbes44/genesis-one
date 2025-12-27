@@ -12,7 +12,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Shield, LogOut, User, Settings, Sparkles } from "lucide-react";
+import { Shield, LogOut, User, Settings } from "lucide-react";
+import genesisLogo from "@/assets/chains/genesis.svg";
 
 interface MemberHeaderProps {
   user: any;
@@ -53,9 +54,11 @@ export const MemberHeader = ({ user, title, description }: MemberHeaderProps) =>
           
           {/* Logo for mobile */}
           <Link to="/" className="flex items-center gap-2 lg:hidden">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-secondary to-accent flex items-center justify-center">
-              <Sparkles className="w-4 h-4 text-secondary-foreground" />
-            </div>
+            <img 
+              src={genesisLogo} 
+              alt="Genesis One" 
+              className="w-8 h-8"
+            />
           </Link>
 
           {title && (
