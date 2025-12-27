@@ -1,9 +1,16 @@
 import { motion } from "framer-motion";
 import { ChainType, CHAIN_CONFIGS, OFFLINE_CHAINS } from "@/hooks/useBlockchainData";
-import { Check, Zap, Globe, Wifi, WifiOff, Loader2, Activity, Clock, AlertTriangle, Hexagon, Layers, Circle, Sun } from "lucide-react";
+import { Check, Zap, Wifi, WifiOff, Loader2, Activity, Clock, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+
+// Import chain logos
+import ethereumLogo from "@/assets/chains/ethereum.svg";
+import polygonLogo from "@/assets/chains/polygon.svg";
+import arbitrumLogo from "@/assets/chains/arbitrum.svg";
+import baseLogo from "@/assets/chains/base.png";
+import solanaLogo from "@/assets/chains/solana.svg";
 
 interface NetworkHealth {
   isConnected: boolean;
@@ -21,13 +28,14 @@ interface ChainSelectorProps {
   error?: string | null;
 }
 
-const chainIcons: Record<ChainType, React.ReactNode> = {
-  ethereum: <Globe className="w-5 h-5" />,
-  polygon: <Hexagon className="w-5 h-5" />,
-  arbitrum: <Layers className="w-5 h-5" />,
-  base: <Circle className="w-5 h-5" />,
-  solana: <Sun className="w-5 h-5" />,
-  genesis: <Zap className="w-5 h-5" />
+// Chain logos mapping
+const chainLogos: Record<ChainType, string | null> = {
+  ethereum: ethereumLogo,
+  polygon: polygonLogo,
+  arbitrum: arbitrumLogo,
+  base: baseLogo,
+  solana: solanaLogo,
+  genesis: null // Uses icon fallback
 };
 
 const chainDescriptions: Record<ChainType, string> = {
@@ -141,6 +149,62 @@ function NetworkHealthIndicator({
   );
 }
 
+// Chain icon component that renders either logo or fallback icon
+function ChainIcon({ 
+  chainId, 
+  isActive, 
+  isOffline, 
+  color 
+}: { 
+  chainId: ChainType; 
+  isActive: boolean; 
+  isOffline: boolean;
+  color: string;
+}) {
+  const logo = chainLogos[chainId];
+  
+  if (logo) {
+    return (
+      <div 
+        className={cn(
+          "flex items-center justify-center w-8 h-8 rounded-lg transition-all duration-300 p-1.5",
+          isOffline 
+            ? "bg-muted opacity-50"
+            : isActive 
+              ? "bg-white/90 shadow-md" 
+              : "bg-white/70 group-hover:bg-white/90"
+        )}
+      >
+        <img 
+          src={logo} 
+          alt={`${chainId} logo`}
+          className="w-full h-full object-contain"
+        />
+      </div>
+    );
+  }
+  
+  // Fallback for Genesis One (no logo)
+  return (
+    <div 
+      className={cn(
+        "flex items-center justify-center w-8 h-8 rounded-lg transition-all duration-300",
+        isOffline 
+          ? "bg-muted text-muted-foreground"
+          : isActive 
+            ? "text-white" 
+            : "text-muted-foreground group-hover:text-foreground"
+      )}
+      style={!isOffline ? { 
+        backgroundColor: isActive ? color : `${color}20`,
+        color: isActive ? 'white' : color
+      } : undefined}
+    >
+      <Zap className="w-5 h-5" />
+    </div>
+  );
+}
+
 export function ChainSelector({ 
   selectedChain, 
   onChainChange, 
@@ -194,23 +258,13 @@ export function ChainSelector({
                   />
                 )}
                 
-                {/* Chain icon with color */}
-                <div 
-                  className={cn(
-                    "flex items-center justify-center w-8 h-8 rounded-lg transition-all duration-300",
-                    isOffline 
-                      ? "bg-muted text-muted-foreground"
-                      : isActive 
-                        ? "text-white" 
-                        : "text-muted-foreground group-hover:text-foreground"
-                  )}
-                  style={!isOffline ? { 
-                    backgroundColor: isActive ? chain.color : `${chain.color}20`,
-                    color: isActive ? 'white' : chain.color
-                  } : undefined}
-                >
-                  {chainIcons[chain.id]}
-                </div>
+                {/* Chain logo */}
+                <ChainIcon 
+                  chainId={chain.id}
+                  isActive={isActive}
+                  isOffline={isOffline}
+                  color={chain.color}
+                />
                 
                 {/* Chain info */}
                 <div className="flex flex-col items-start text-left">
