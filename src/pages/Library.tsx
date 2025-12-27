@@ -1,41 +1,15 @@
-import { useState, useEffect, useCallback } from "react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Card } from "@/components/ui/card";
 import { BookOpen, Star, Eye, Download } from "lucide-react";
 import { LibraryBrowser } from "@/components/library/LibraryBrowser";
-import { supabase } from "@/integrations/supabase/client";
 import { StatsGridSkeleton, CardSkeleton } from "@/components/ui/loading-skeleton";
 import { InlineError } from "@/components/ErrorBoundary";
 import { useLoadingAnnounce } from "@/hooks/useAccessibility";
+import { useSession } from "@/hooks/useSession";
+import { PageHero } from "@/components/layout/PageHero";
 
 const Library = () => {
-  const [user, setUser] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<Error | null>(null);
-
-  const loadSession = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
-      if (sessionError) throw sessionError;
-      setUser(session?.user ?? null);
-    } catch (err) {
-      setError(err instanceof Error ? err : new Error("Failed to load session"));
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    loadSession();
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
-    });
-
-    return () => subscription.unsubscribe();
-  }, [loadSession]);
+  const { loading, error, retry } = useSession();
 
   useLoadingAnnounce(loading, "Library loaded");
 
@@ -43,7 +17,7 @@ const Library = () => {
     return (
       <MainLayout className="cyber-grid">
         <div className="container mx-auto px-4 py-8">
-          <InlineError message={error.message} onRetry={loadSession} />
+          <InlineError message={error.message} onRetry={retry} />
         </div>
       </MainLayout>
     );
@@ -53,24 +27,18 @@ const Library = () => {
     <MainLayout className="cyber-grid">
       <main className="container mx-auto px-4 py-8" role="main" aria-label="Genesis Library">
         <div className="max-w-7xl mx-auto">
-          {/* Hero Section */}
-          <header className="text-center mb-12">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-6">
-              <BookOpen className="w-5 h-5 text-primary" aria-hidden="true" />
-              <span className="text-sm font-medium text-primary">Knowledge Library</span>
-            </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">
-              Genesis Library
-            </h1>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Essential blockchain whitepapers, research documents, and educational resources for the Genesis One community
-            </p>
-          </header>
+          <PageHero
+            icon={BookOpen}
+            badgeText="Knowledge Library"
+            title="Genesis Library"
+            description="Essential blockchain whitepapers, research documents, and educational resources for the Genesis One community"
+            size="large"
+          />
 
           {/* Features */}
           {loading ? (
             <div className="mb-12">
-              <StatsGridSkeleton count={3} />
+              <StatsGridSkeleton count={3} columns={3} />
             </div>
           ) : (
             <section 

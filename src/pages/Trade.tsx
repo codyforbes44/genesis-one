@@ -1,39 +1,17 @@
-import { useState, useEffect, useCallback } from "react";
 import { MemberLayout } from "@/components/layout/MemberLayout";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Bot, TrendingUp, Zap, Activity } from "lucide-react";
 import { BotManager } from "@/components/trade/BotManager";
 import { BotCreator } from "@/components/trade/BotCreator";
-import { supabase } from "@/integrations/supabase/client";
 import { StatsGridSkeleton, CardSkeleton } from "@/components/ui/loading-skeleton";
 import { InlineError } from "@/components/ErrorBoundary";
 import { useLoadingAnnounce } from "@/hooks/useAccessibility";
+import { useSession } from "@/hooks/useSession";
+import { PageHero } from "@/components/layout/PageHero";
 
 const Trade = () => {
-  const [userId, setUserId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<Error | null>(null);
-
-  const loadUser = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
-      if (sessionError) throw sessionError;
-      if (session?.user) {
-        setUserId(session.user.id);
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err : new Error("Failed to load session"));
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    loadUser();
-  }, [loadUser]);
+  const { userId, loading, error, retry } = useSession();
 
   useLoadingAnnounce(loading, "Trading bots loaded");
 
@@ -41,7 +19,7 @@ const Trade = () => {
     return (
       <MemberLayout title="Trade Bots" description="AI-powered automated trading">
         <div className="max-w-7xl mx-auto">
-          <InlineError message={error.message} onRetry={loadUser} />
+          <InlineError message={error.message} onRetry={retry} />
         </div>
       </MemberLayout>
     );
@@ -54,19 +32,12 @@ const Trade = () => {
         role="main"
         aria-label="Trading bots management"
       >
-        {/* Hero */}
-        <header className="text-center mb-8">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-4">
-            <Bot className="w-5 h-5 text-primary" aria-hidden="true" />
-            <span className="text-sm font-medium text-primary">AI Trading Bots</span>
-          </div>
-          <h1 className="text-3xl md:text-4xl font-bold mb-2 bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">
-            Automated Trading
-          </h1>
-          <p className="text-muted-foreground max-w-2xl mx-auto">
-            Deploy AI-powered trading bots with advanced strategies and 24/7 execution
-          </p>
-        </header>
+        <PageHero
+          icon={Bot}
+          badgeText="AI Trading Bots"
+          title="Automated Trading"
+          description="Deploy AI-powered trading bots with advanced strategies and 24/7 execution"
+        />
 
         {/* Stats */}
         {loading ? (
