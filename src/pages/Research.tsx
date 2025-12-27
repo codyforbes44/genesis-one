@@ -4,9 +4,11 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { FlaskConical, Download, ExternalLink, Search, Calendar } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { FlaskConical, Download, ExternalLink, Search, Calendar, Sparkles } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useSession } from "@/hooks/useSession";
+import { AIReportGenerator } from "@/components/research/AIReportGenerator";
 
 const Research = () => {
   const navigate = useNavigate();
@@ -107,7 +109,7 @@ const Research = () => {
               Investment Research
             </h1>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              Institutional-grade analysis and market intelligence for blockchain investments
+              Institutional-grade analysis and AI-powered market intelligence for blockchain investments
             </p>
           </div>
 
@@ -126,95 +128,117 @@ const Research = () => {
             ))}
           </div>
 
-          {/* Search & Filter */}
-          <Card className="p-6 mb-8 bg-card/80 backdrop-blur-xl border-2 border-primary/20">
-            <div className="flex flex-col md:flex-row gap-4">
-              <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-                <Input
-                  placeholder="Search research reports..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 bg-background/50 border-primary/30"
-                />
-              </div>
-              <div className="flex gap-2 flex-wrap">
-                {categories.map(cat => (
-                  <Button
-                    key={cat}
-                    variant={activeCategory === cat ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setActiveCategory(cat)}
-                    className={activeCategory === cat ? "bg-accent hover:bg-accent/90" : ""}
-                  >
-                    {cat}
-                  </Button>
-                ))}
-              </div>
-            </div>
-          </Card>
+          {/* Tabs */}
+          <Tabs defaultValue="generate" className="space-y-8">
+            <TabsList className="grid w-full max-w-md mx-auto grid-cols-2 bg-card/50 border border-primary/20">
+              <TabsTrigger value="generate" className="gap-2">
+                <Sparkles className="w-4 h-4" />
+                AI Generator
+              </TabsTrigger>
+              <TabsTrigger value="library" className="gap-2">
+                <FlaskConical className="w-4 h-4" />
+                Report Library
+              </TabsTrigger>
+            </TabsList>
 
-          {/* Research Reports */}
-          <div className="space-y-6">
-            {filteredReports.map((report, i) => (
-              <Card key={i} className="p-8 bg-card/80 backdrop-blur-xl border-2 border-primary/20 hover:border-accent/40 transition-all group">
-                <div className="flex flex-col lg:flex-row gap-6">
-                  <div className="flex-1 space-y-4">
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="space-y-2">
-                        <div className="flex items-center gap-3 flex-wrap">
-                          <Badge variant="outline" className="font-semibold">
-                            {report.category}
-                          </Badge>
-                          {report.exclusive && (
-                            <Badge className="bg-secondary/10 text-secondary border-secondary/30">
-                              {report.tier}
-                            </Badge>
-                          )}
-                          <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                            <Calendar className="w-4 h-4" />
-                            {report.date}
-                          </div>
-                        </div>
-                        <h3 className="text-2xl font-bold text-foreground group-hover:text-accent transition-colors">
-                          {report.title}
-                        </h3>
-                      </div>
-                    </div>
+            {/* AI Generator Tab */}
+            <TabsContent value="generate">
+              <AIReportGenerator />
+            </TabsContent>
 
-                    <p className="text-muted-foreground leading-relaxed">
-                      {report.description}
-                    </p>
-
-                    <div className="flex items-center gap-6 text-sm text-muted-foreground">
-                      <span>{report.pages} pages</span>
-                      <span className="flex items-center gap-1">
-                        <Download className="w-4 h-4" />
-                        {report.downloads.toLocaleString()} downloads
-                      </span>
-                    </div>
+            {/* Library Tab */}
+            <TabsContent value="library" className="space-y-8">
+              {/* Search & Filter */}
+              <Card className="p-6 bg-card/80 backdrop-blur-xl border-2 border-primary/20">
+                <div className="flex flex-col md:flex-row gap-4">
+                  <div className="flex-1 relative">
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                    <Input
+                      placeholder="Search research reports..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="pl-10 bg-background/50 border-primary/30"
+                    />
                   </div>
-
-                  <div className="flex flex-col gap-3 lg:w-48">
-                    <Button className="w-full bg-accent hover:bg-accent/90">
-                      <Download className="w-4 h-4 mr-2" />
-                      Download PDF
-                    </Button>
-                    <Button variant="outline" className="w-full border-primary/30">
-                      <ExternalLink className="w-4 h-4 mr-2" />
-                      View Online
-                    </Button>
+                  <div className="flex gap-2 flex-wrap">
+                    {categories.map(cat => (
+                      <Button
+                        key={cat}
+                        variant={activeCategory === cat ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => setActiveCategory(cat)}
+                        className={activeCategory === cat ? "bg-accent hover:bg-accent/90" : ""}
+                      >
+                        {cat}
+                      </Button>
+                    ))}
                   </div>
                 </div>
               </Card>
-            ))}
-          </div>
 
-          {filteredReports.length === 0 && (
-            <Card className="p-12 bg-card/80 backdrop-blur-xl border-2 border-primary/20 text-center">
-              <p className="text-muted-foreground">No research reports found matching your criteria</p>
-            </Card>
-          )}
+              {/* Research Reports */}
+              <div className="space-y-6">
+                {filteredReports.map((report, i) => (
+                  <Card key={i} className="p-8 bg-card/80 backdrop-blur-xl border-2 border-primary/20 hover:border-accent/40 transition-all group">
+                    <div className="flex flex-col lg:flex-row gap-6">
+                      <div className="flex-1 space-y-4">
+                        <div className="flex items-start justify-between gap-4">
+                          <div className="space-y-2">
+                            <div className="flex items-center gap-3 flex-wrap">
+                              <Badge variant="outline" className="font-semibold">
+                                {report.category}
+                              </Badge>
+                              {report.exclusive && (
+                                <Badge className="bg-secondary/10 text-secondary border-secondary/30">
+                                  {report.tier}
+                                </Badge>
+                              )}
+                              <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                                <Calendar className="w-4 h-4" />
+                                {report.date}
+                              </div>
+                            </div>
+                            <h3 className="text-2xl font-bold text-foreground group-hover:text-accent transition-colors">
+                              {report.title}
+                            </h3>
+                          </div>
+                        </div>
+
+                        <p className="text-muted-foreground leading-relaxed">
+                          {report.description}
+                        </p>
+
+                        <div className="flex items-center gap-6 text-sm text-muted-foreground">
+                          <span>{report.pages} pages</span>
+                          <span className="flex items-center gap-1">
+                            <Download className="w-4 h-4" />
+                            {report.downloads.toLocaleString()} downloads
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-col gap-3 lg:w-48">
+                        <Button className="w-full bg-accent hover:bg-accent/90">
+                          <Download className="w-4 h-4 mr-2" />
+                          Download PDF
+                        </Button>
+                        <Button variant="outline" className="w-full border-primary/30">
+                          <ExternalLink className="w-4 h-4 mr-2" />
+                          View Online
+                        </Button>
+                      </div>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+
+              {filteredReports.length === 0 && (
+                <Card className="p-12 bg-card/80 backdrop-blur-xl border-2 border-primary/20 text-center">
+                  <p className="text-muted-foreground">No research reports found matching your criteria</p>
+                </Card>
+              )}
+            </TabsContent>
+          </Tabs>
 
           {/* CTA */}
           <Card className="mt-12 p-12 bg-gradient-to-br from-accent/10 to-primary/5 border-2 border-accent/30 text-center">
