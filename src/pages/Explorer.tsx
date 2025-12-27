@@ -11,6 +11,7 @@ import { LiveBlockNotifications } from "@/components/explorer/LiveBlockNotificat
 import { BlockCountdown } from "@/components/explorer/BlockCountdown";
 import { GasTracker } from "@/components/explorer/GasTracker";
 import { ChainSelector } from "@/components/explorer/ChainSelector";
+import { NetworkLatencyIndicator } from "@/components/explorer/NetworkLatencyIndicator";
 import { 
   Search, Boxes, ArrowRightLeft, Wallet, Clock, Hash, 
   ChevronRight, Copy, ExternalLink, Loader2, Activity,
@@ -580,7 +581,7 @@ const Explorer = () => {
           </div>
 
           {/* Live Stats Row */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl mx-auto mb-12">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-6xl mx-auto mb-12">
             <BlockCountdown 
               lastBlockTime={networkStats?.timestamp || null}
               expectedBlockTime={selectedChain === 'ethereum' ? 12 : 6}
@@ -590,6 +591,9 @@ const Explorer = () => {
             <GasTracker 
               gasPrice={networkStats?.gasPrice || null}
               chain={selectedChain}
+            />
+            <NetworkLatencyIndicator 
+              selectedChain={selectedChain}
             />
           </div>
 
