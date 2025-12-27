@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { SkipToContent } from "./hooks/useAccessibility";
 import BlockchainHome from "./pages/BlockchainHome";
+import Whitepaper from "./pages/Whitepaper";
 import Home from "./pages/Home";
 import Manifesto from "./pages/Manifesto";
 import Membership from "./pages/Membership";
@@ -61,6 +62,7 @@ const App = () => (
         <Routes>
           {/* New blockchain landing page */}
           <Route path="/" element={<BlockchainHome />} />
+          <Route path="/whitepaper" element={<Whitepaper />} />
           
           {/* Legacy investor portal (accessible via /portal) */}
           <Route path="/portal" element={<Home />} />
