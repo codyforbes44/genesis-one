@@ -4,4 +4,7 @@ project_id = "ofoblkygsiqxrwgfhfkv"
 verify_jwt = false
 
 [functions.blockchain-query]
-verify_jwt = true
+verify_jwt = false
+
+[functions.wallet-auth]
+verify_jwt = false

@@ -89,17 +89,31 @@ const Auth = () => {
 
     setLoading(true);
     try {
-      const message = `Genesis One Authentication\nWallet: ${address}\nTimestamp: ${Date.now()}`;
+      const timestamp = Date.now();
+      const message = `Genesis One Authentication\nWallet: ${address}\nTimestamp: ${timestamp}`;
       const signature = await signMessage(message);
       
       if (!signature) {
         throw new Error("Failed to sign message");
       }
 
-      // Here you would verify the signature on the backend
-      toast.info("Wallet authentication coming soon!");
-    } catch (error: any) {
-      toast.error(error.message || "Wallet authentication failed");
+      // Verify signature on backend
+      const response = await supabase.functions.invoke('wallet-auth', {
+        body: { message, signature, address }
+      });
+
+      if (response.error) {
+        throw new Error(response.error.message || 'Verification failed');
+      }
+
+      if (response.data?.verified) {
+        toast.success("Wallet verified! You can now create an account or sign in to link this wallet.");
+      } else {
+        throw new Error(response.data?.error || 'Verification failed');
+      }
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : "Wallet authentication failed";
+      toast.error(errorMessage);
     } finally {
       setLoading(false);
     }
