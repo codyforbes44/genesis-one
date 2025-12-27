@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { FileText, Github, Search, Mail, Play, Twitter } from 'lucide-react';
 import { NodeSetupModal } from './NodeSetupModal';
@@ -8,12 +9,13 @@ import genesisLogo from "@/assets/chains/genesis.svg";
 const footerLinks = [
   { label: 'Whitepaper', href: '/whitepaper', icon: FileText },
   { label: 'GitHub Repo', href: 'https://github.com/genesis-one', icon: Github, external: true },
-  { label: 'Block Explorer', href: '#explorer', icon: Search },
-  { label: 'Contact', href: 'mailto:hello@genesis-one.io', icon: Mail },
+  { label: 'Block Explorer', href: '/explorer', icon: Search },
+  { label: 'Contact', href: 'mailto:hello@genesis-one.io', icon: Mail, external: true },
 ];
 
 export const BlockchainFooter = () => {
   const [nodeModalOpen, setNodeModalOpen] = useState(false);
+  const navigate = useNavigate();
 
   return (
     <footer className="border-t border-border bg-background">
@@ -36,7 +38,7 @@ export const BlockchainFooter = () => {
       <div className="container mx-auto px-4 py-12">
         <div className="flex flex-col md:flex-row items-center justify-between gap-8">
           {/* Branding */}
-          <div className="flex items-center gap-3 text-center md:text-left">
+          <Link to="/" className="flex items-center gap-3 text-center md:text-left hover:opacity-80 transition-opacity">
             <img 
               src={genesisLogo} 
               alt="Genesis One" 
@@ -51,7 +53,7 @@ export const BlockchainFooter = () => {
               </div>
               <p className="text-sm text-muted-foreground">Genesis One</p>
             </div>
-          </div>
+          </Link>
 
           {/* Social & Verified Badge */}
           <div className="flex items-center gap-4">
@@ -70,16 +72,27 @@ export const BlockchainFooter = () => {
           {/* Links */}
           <nav className="flex flex-wrap items-center justify-center gap-4 md:gap-6">
             {footerLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                target={link.external ? '_blank' : undefined}
-                rel={link.external ? 'noopener noreferrer' : undefined}
-                className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
-              >
-                <link.icon size={16} />
-                {link.label}
-              </a>
+              link.external ? (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
+                >
+                  <link.icon size={16} />
+                  {link.label}
+                </a>
+              ) : (
+                <Link
+                  key={link.label}
+                  to={link.href}
+                  className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
+                >
+                  <link.icon size={16} />
+                  {link.label}
+                </Link>
+              )
             ))}
           </nav>
         </div>

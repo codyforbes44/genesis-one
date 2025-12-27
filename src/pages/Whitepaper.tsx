@@ -10,6 +10,7 @@ import { TokenomicsCharts } from "@/components/blockchain/TokenomicsCharts";
 import { ReadingProgress } from "@/components/blockchain/ReadingProgress";
 import { ScrollToTop } from "@/components/blockchain/ScrollToTop";
 import { MobileTOC } from "@/components/blockchain/MobileTOC";
+import { SEO, blockchainSchema } from "@/components/SEO";
 
 const tableOfContents = [
   { id: "abstract", label: "1. Abstract", icon: FileText },
@@ -346,6 +347,13 @@ export default function Whitepaper() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <SEO
+        title="Genesis One Whitepaper — Technical Documentation"
+        description="Technical whitepaper for Genesis One blockchain. Fair-launch PoW, 21M supply, tokenomics, governance, and roadmap."
+        keywords="whitepaper, blockchain documentation, tokenomics, proof of work, cryptocurrency"
+        canonicalUrl="https://genesis-one.io/whitepaper"
+        structuredData={blockchainSchema}
+      />
       <ReadingProgress />
       <BlockchainHeader />
       

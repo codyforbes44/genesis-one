@@ -17,6 +17,9 @@ import {
   Search,
   Shield,
   Lock,
+  Globe,
+  Droplets,
+  Newspaper,
   type LucideIcon,
 } from "lucide-react";
 
@@ -54,7 +57,7 @@ export const memberNavItems: NavItem[] = [
 // Tools dropdown items
 export const toolsNavItems: NavItem[] = [
   { path: "/swap", label: "Swap", icon: ArrowRightLeft, description: "Token exchange" },
-  { path: "/analyze", label: "Analyze", icon: LineChart, description: "Token analytics" },
+  { path: "/analyze", label: "Analyze", icon: LineChart, description: "AI token analysis" },
   { path: "/grok", label: "SuperGrok", icon: Sparkles, description: "AI assistant" },
   { path: "/discover", label: "Discover", icon: Compass, description: "Explore apps" },
 ];
@@ -63,9 +66,17 @@ export const toolsNavItems: NavItem[] = [
 export const resourcesNavItems: NavItem[] = [
   { path: "/library", label: "Library", icon: BookOpen, description: "Documents & guides" },
   { path: "/insights", label: "Insights", icon: TrendingUp, description: "Market intel" },
+  { path: "/research", label: "Research", icon: Newspaper, description: "AI reports" },
   { path: "/network", label: "Network", icon: MessageSquare, description: "Status & nodes" },
-  { path: "/research", label: "Research", icon: Search, description: "Deep dives" },
   { path: "/documentation", label: "Docs", icon: FileText, description: "Technical docs" },
+];
+
+// Blockchain/Explorer items
+export const blockchainNavItems: NavItem[] = [
+  { path: "/blockchain", label: "Genesis One", icon: Globe, description: "Layer 1 chain" },
+  { path: "/explorer", label: "Explorer", icon: Search, description: "Block explorer" },
+  { path: "/faucet", label: "Faucet", icon: Droplets, description: "Test tokens" },
+  { path: "/whitepaper", label: "Whitepaper", icon: FileText, description: "Technical paper" },
 ];
 
 // Legal/info pages
@@ -95,6 +106,10 @@ export const mobileNavCategories: NavCategory[] = [
     label: "Resources",
     items: resourcesNavItems,
   },
+  {
+    label: "Blockchain",
+    items: blockchainNavItems,
+  },
 ];
 
 // All navigation items combined (for search, etc.)
@@ -103,6 +118,7 @@ export const allNavItems: NavItem[] = [
   ...memberNavItems,
   ...toolsNavItems,
   ...resourcesNavItems,
+  ...blockchainNavItems,
   ...infoNavItems,
   { path: "/apply", label: "Apply", icon: FileText },
 ];

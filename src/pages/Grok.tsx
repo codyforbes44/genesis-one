@@ -4,10 +4,23 @@ import { XSentimentWidget } from "@/components/dashboard/XSentimentWidget";
 import { Card, CardContent } from "@/components/ui/card";
 import { Sparkles, Zap, Globe, Shield, Twitter, Newspaper, Radio } from "lucide-react";
 import { XVerifiedBadge } from "@/components/XVerifiedBadge";
+import { SEO, webPageSchema } from "@/components/SEO";
 
 const Grok = () => {
   return (
     <MainLayout showParticles>
+      <SEO
+        title="SuperGrok AI — Real-Time Crypto Intelligence"
+        description="Advanced AI assistant powered by xAI Grok with Live Search. Get real-time data from X, web, and news sources for crypto insights."
+        keywords="AI assistant, xAI Grok, crypto AI, real-time search, X sentiment, blockchain analysis"
+        canonicalUrl="https://genesis-one.io/grok"
+        structuredData={webPageSchema(
+          "SuperGrok AI",
+          "Advanced AI assistant with real-time search capabilities",
+          "https://genesis-one.io/grok"
+        )}
+      />
+      
       <main className="pt-16 pb-16" role="main" aria-label="SuperGrok AI assistant">
         <div className="container mx-auto px-4 max-w-6xl">
           {/* Header */}
@@ -30,7 +43,7 @@ const Grok = () => {
 
           {/* Features */}
           <section 
-            className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-12"
+            className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12"
             aria-label="SuperGrok features"
           >
             <Card className="border-primary/20 bg-card/50 backdrop-blur-sm">
@@ -39,9 +52,9 @@ const Grok = () => {
                   <div className="w-12 h-12 rounded-full bg-blue-500/10 flex items-center justify-center mb-4">
                     <Twitter className="w-6 h-6 text-blue-500" aria-hidden="true" />
                   </div>
-                  <h2 className="font-semibold mb-2">X Live Search</h2>
-                  <p className="text-sm text-muted-foreground">
-                    Real-time posts and trends from X
+                  <h2 className="font-semibold mb-2 text-sm md:text-base">X Live Search</h2>
+                  <p className="text-xs md:text-sm text-muted-foreground">
+                    Real-time posts and trends
                   </p>
                 </div>
               </CardContent>
@@ -53,9 +66,9 @@ const Grok = () => {
                   <div className="w-12 h-12 rounded-full bg-green-500/10 flex items-center justify-center mb-4">
                     <Globe className="w-6 h-6 text-green-500" aria-hidden="true" />
                   </div>
-                  <h2 className="font-semibold mb-2">Web Search</h2>
-                  <p className="text-sm text-muted-foreground">
-                    Current web data and documentation
+                  <h2 className="font-semibold mb-2 text-sm md:text-base">Web Search</h2>
+                  <p className="text-xs md:text-sm text-muted-foreground">
+                    Current web data
                   </p>
                 </div>
               </CardContent>
@@ -67,9 +80,9 @@ const Grok = () => {
                   <div className="w-12 h-12 rounded-full bg-orange-500/10 flex items-center justify-center mb-4">
                     <Newspaper className="w-6 h-6 text-orange-500" aria-hidden="true" />
                   </div>
-                  <h2 className="font-semibold mb-2">News Sources</h2>
-                  <p className="text-sm text-muted-foreground">
-                    Breaking news from verified outlets
+                  <h2 className="font-semibold mb-2 text-sm md:text-base">News Sources</h2>
+                  <p className="text-xs md:text-sm text-muted-foreground">
+                    Breaking news
                   </p>
                 </div>
               </CardContent>
@@ -81,9 +94,9 @@ const Grok = () => {
                   <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
                     <Radio className="w-6 h-6 text-primary" aria-hidden="true" />
                   </div>
-                  <h2 className="font-semibold mb-2">Citations</h2>
-                  <p className="text-sm text-muted-foreground">
-                    Source links for transparency
+                  <h2 className="font-semibold mb-2 text-sm md:text-base">Citations</h2>
+                  <p className="text-xs md:text-sm text-muted-foreground">
+                    Verified sources
                   </p>
                 </div>
               </CardContent>

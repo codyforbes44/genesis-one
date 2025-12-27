@@ -1,18 +1,20 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Play, ExternalLink } from 'lucide-react';
 import { NodeSetupModal } from './NodeSetupModal';
 
 export const BlockchainHero = () => {
   const [nodeModalOpen, setNodeModalOpen] = useState(false);
+  const navigate = useNavigate();
 
   return (
     <section className="min-h-screen flex items-center justify-center relative pt-24 pb-16">
       <div className="container mx-auto px-4 text-center relative z-10">
         {/* Main headline */}
-        <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-foreground mb-6 opacity-0 animate-fade-in-up tracking-tight">
+        <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-foreground mb-6 opacity-0 animate-fade-in-up tracking-tight">
           No pre-mine. No admin keys. No lies.
-        </h2>
+        </h1>
 
         {/* Subheadline */}
         <p className="text-lg sm:text-xl md:text-2xl text-muted-foreground max-w-3xl mx-auto mb-12 opacity-0 animate-fade-in-up delay-200">
@@ -34,7 +36,7 @@ export const BlockchainHero = () => {
             size="lg"
             variant="outline"
             className="border-border text-foreground hover:bg-muted hover:text-foreground px-8 py-6 text-lg font-medium gap-2"
-            onClick={() => window.location.href = '/explorer'}
+            onClick={() => navigate('/explorer')}
           >
             <ExternalLink size={20} />
             View Live Explorer
