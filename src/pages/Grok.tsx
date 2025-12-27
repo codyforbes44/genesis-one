@@ -1,7 +1,9 @@
 import { MainLayout } from "@/components/layout/MainLayout";
 import { SuperGrokChat } from "@/components/SuperGrokChat";
+import { XSentimentWidget } from "@/components/dashboard/XSentimentWidget";
 import { Card, CardContent } from "@/components/ui/card";
-import { Sparkles, Zap, Globe, Shield } from "lucide-react";
+import { Sparkles, Zap, Globe, Shield, Twitter, Newspaper, Radio } from "lucide-react";
+import { XVerifiedBadge } from "@/components/XVerifiedBadge";
 
 const Grok = () => {
   return (
@@ -10,9 +12,10 @@ const Grok = () => {
         <div className="container mx-auto px-4 max-w-6xl">
           {/* Header */}
           <header className="text-center mb-12 animate-fade-in">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary/30 bg-primary/5 backdrop-blur-sm mb-6">
-              <Sparkles className="w-4 h-4 text-primary" aria-hidden="true" />
-              <span className="text-sm font-mono text-primary">AI-POWERED INSIGHTS</span>
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-amber-500/30 bg-amber-500/5 backdrop-blur-sm mb-6">
+              <Sparkles className="w-4 h-4 text-amber-500" aria-hidden="true" />
+              <span className="text-sm font-mono text-amber-500">POWERED BY xAI GROK</span>
+              <XVerifiedBadge size="sm" />
             </div>
             
             <h1 className="text-5xl md:text-6xl font-bold mb-6">
@@ -21,56 +24,75 @@ const Grok = () => {
               </span>
             </h1>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              Advanced AI assistant integrated with X (Twitter) for real-time crypto intelligence
+              Advanced AI with Live Search - real-time data from X, web, and news sources
             </p>
           </header>
 
           {/* Features */}
           <section 
-            className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12"
+            className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-12"
             aria-label="SuperGrok features"
           >
             <Card className="border-primary/20 bg-card/50 backdrop-blur-sm">
               <CardContent className="pt-6">
                 <div className="flex flex-col items-center text-center">
+                  <div className="w-12 h-12 rounded-full bg-blue-500/10 flex items-center justify-center mb-4">
+                    <Twitter className="w-6 h-6 text-blue-500" aria-hidden="true" />
+                  </div>
+                  <h2 className="font-semibold mb-2">X Live Search</h2>
+                  <p className="text-sm text-muted-foreground">
+                    Real-time posts and trends from X
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="border-primary/20 bg-card/50 backdrop-blur-sm">
+              <CardContent className="pt-6">
+                <div className="flex flex-col items-center text-center">
+                  <div className="w-12 h-12 rounded-full bg-green-500/10 flex items-center justify-center mb-4">
+                    <Globe className="w-6 h-6 text-green-500" aria-hidden="true" />
+                  </div>
+                  <h2 className="font-semibold mb-2">Web Search</h2>
+                  <p className="text-sm text-muted-foreground">
+                    Current web data and documentation
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="border-primary/20 bg-card/50 backdrop-blur-sm">
+              <CardContent className="pt-6">
+                <div className="flex flex-col items-center text-center">
+                  <div className="w-12 h-12 rounded-full bg-orange-500/10 flex items-center justify-center mb-4">
+                    <Newspaper className="w-6 h-6 text-orange-500" aria-hidden="true" />
+                  </div>
+                  <h2 className="font-semibold mb-2">News Sources</h2>
+                  <p className="text-sm text-muted-foreground">
+                    Breaking news from verified outlets
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="border-primary/20 bg-card/50 backdrop-blur-sm">
+              <CardContent className="pt-6">
+                <div className="flex flex-col items-center text-center">
                   <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
-                    <Zap className="w-6 h-6 text-primary" aria-hidden="true" />
+                    <Radio className="w-6 h-6 text-primary" aria-hidden="true" />
                   </div>
-                  <h2 className="font-semibold mb-2">Real-Time Data</h2>
+                  <h2 className="font-semibold mb-2">Citations</h2>
                   <p className="text-sm text-muted-foreground">
-                    Connected to live crypto markets and social sentiment
+                    Source links for transparency
                   </p>
                 </div>
               </CardContent>
             </Card>
+          </section>
 
-            <Card className="border-primary/20 bg-card/50 backdrop-blur-sm">
-              <CardContent className="pt-6">
-                <div className="flex flex-col items-center text-center">
-                  <div className="w-12 h-12 rounded-full bg-secondary/10 flex items-center justify-center mb-4">
-                    <Globe className="w-6 h-6 text-secondary" aria-hidden="true" />
-                  </div>
-                  <h2 className="font-semibold mb-2">X Integration</h2>
-                  <p className="text-sm text-muted-foreground">
-                    Powered by Genesis Premium+ verified organization
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="border-primary/20 bg-card/50 backdrop-blur-sm">
-              <CardContent className="pt-6">
-                <div className="flex flex-col items-center text-center">
-                  <div className="w-12 h-12 rounded-full bg-accent/10 flex items-center justify-center mb-4">
-                    <Shield className="w-6 h-6 text-accent" aria-hidden="true" />
-                  </div>
-                  <h2 className="font-semibold mb-2">Blockchain Expertise</h2>
-                  <p className="text-sm text-muted-foreground">
-                    Deep knowledge of crypto, DeFi, and decentralization
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
+          {/* X Sentiment Dashboard */}
+          <section className="mb-12 animate-fade-in" aria-label="X Sentiment Dashboard">
+            <XSentimentWidget />
           </section>
 
           {/* Chat Interface */}
@@ -82,36 +104,36 @@ const Grok = () => {
           <Card className="mt-12 border-primary/20 bg-card/50 backdrop-blur-sm">
             <CardContent className="pt-6">
               <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-primary" aria-hidden="true" />
-                What SuperGrok Can Do
+                <Zap className="w-5 h-5 text-amber-500" aria-hidden="true" />
+                Real-Time Capabilities
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <ul className="space-y-2" aria-label="SuperGrok capabilities - part 1">
                   <li className="text-sm text-muted-foreground">
-                    <span className="text-primary" aria-hidden="true">•</span> Explain blockchain concepts and cryptography
+                    <span className="text-primary" aria-hidden="true">•</span> Live crypto sentiment from X posts
                   </li>
                   <li className="text-sm text-muted-foreground">
-                    <span className="text-primary" aria-hidden="true">•</span> Analyze market trends and token metrics
+                    <span className="text-primary" aria-hidden="true">•</span> Breaking news and market updates
                   </li>
                   <li className="text-sm text-muted-foreground">
-                    <span className="text-primary" aria-hidden="true">•</span> Discuss the founder's vision and Bitcoin philosophy
+                    <span className="text-primary" aria-hidden="true">•</span> Trending topics and narratives
                   </li>
                   <li className="text-sm text-muted-foreground">
-                    <span className="text-primary" aria-hidden="true">•</span> Provide DeFi protocol insights
+                    <span className="text-primary" aria-hidden="true">•</span> Influential account monitoring
                   </li>
                 </ul>
                 <ul className="space-y-2" aria-label="SuperGrok capabilities - part 2">
                   <li className="text-sm text-muted-foreground">
-                    <span className="text-primary" aria-hidden="true">•</span> Smart contract security best practices
+                    <span className="text-primary" aria-hidden="true">•</span> Token price analysis with context
                   </li>
                   <li className="text-sm text-muted-foreground">
-                    <span className="text-primary" aria-hidden="true">•</span> Layer 2 scaling solutions analysis
+                    <span className="text-primary" aria-hidden="true">•</span> DeFi protocol news and updates
                   </li>
                   <li className="text-sm text-muted-foreground">
-                    <span className="text-primary" aria-hidden="true">•</span> NFT and Web3 ecosystem guidance
+                    <span className="text-primary" aria-hidden="true">•</span> Security alerts and warnings
                   </li>
                   <li className="text-sm text-muted-foreground">
-                    <span className="text-primary" aria-hidden="true">•</span> Privacy and decentralization strategies
+                    <span className="text-primary" aria-hidden="true">•</span> Verified source citations
                   </li>
                 </ul>
               </div>
