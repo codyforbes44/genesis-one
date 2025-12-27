@@ -4,9 +4,9 @@ import { useNavigate, useLocation } from 'react-router-dom';
 
 const navLinks = [
   { label: 'Home', href: '/' },
-  { label: 'Blockchain', href: '/blockchain', id: 'hero' },
   { label: 'Whitepaper', href: '/whitepaper' },
   { label: 'Network', href: '/network' },
+  { label: 'Faucet', href: '/faucet' },
   { label: 'Docs', href: '/documentation' },
   { label: 'Community', href: '/community' },
   { label: 'GitHub', href: 'https://github.com', external: true },
