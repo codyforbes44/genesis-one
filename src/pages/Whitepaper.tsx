@@ -7,6 +7,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { oneDark } from "react-syntax-highlighter/dist/esm/styles/prism";
 import { TokenomicsCharts } from "@/components/blockchain/TokenomicsCharts";
+import { ReadingProgress } from "@/components/blockchain/ReadingProgress";
 
 const tableOfContents = [
   { id: "abstract", label: "1. Abstract", icon: FileText },
@@ -317,6 +318,7 @@ export default function Whitepaper() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <ReadingProgress />
       <BlockchainHeader />
       
       <main className="pt-24 pb-16">
