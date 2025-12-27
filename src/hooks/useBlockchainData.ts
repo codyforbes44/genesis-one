@@ -61,12 +61,24 @@ export interface Transaction {
   gas?: number;
 }
 
+export interface AddressTransaction {
+  hash: string;
+  blockHeight: number;
+  from: string;
+  to: string;
+  amount: number;
+  fee: number;
+  timestamp: Date;
+  type: 'sent' | 'received';
+}
+
 export interface AddressInfo {
   address: string;
   balance: number;
   txCount: number;
   firstSeen: Date;
   lastSeen: Date;
+  recentTransactions: AddressTransaction[];
 }
 
 export interface NetworkStats {
@@ -412,27 +424,68 @@ export function useBlockchainData(autoRefresh = true, refreshInterval = 10000): 
 
   const searchAddress = useCallback(async (address: string): Promise<AddressInfo | null> => {
     try {
-      const result = await queryBlockchain('getBalance', { address });
+      // Fetch balance and transaction history in parallel
+      const [balanceResult, txHistoryResult] = await Promise.allSettled([
+        queryBlockchain('getBalance', { address }),
+        queryBlockchain('getAddressTransactions', { address, count: 10 })
+      ]);
       
-      if (result) {
+      const balance = balanceResult.status === 'fulfilled' ? balanceResult.value : null;
+      const txHistory = txHistoryResult.status === 'fulfilled' ? txHistoryResult.value : [];
+      
+      if (balance || txHistory) {
         if (selectedChain === 'ethereum') {
-          const ethBalance = result as { ether: number };
+          const ethBalance = balance as { ether: number } | null;
+          const transactions = (txHistory as Array<{
+            hash: string;
+            blockNumber: number;
+            from: string;
+            to: string;
+            value: string;
+            timestamp: number;
+            gas: number;
+            gasPrice: string;
+          }>) || [];
+          
           return {
             address,
-            balance: ethBalance.ether,
-            txCount: 0, // Would need additional API call
-            firstSeen: new Date(),
-            lastSeen: new Date()
+            balance: ethBalance?.ether || 0,
+            txCount: transactions.length,
+            firstSeen: transactions.length > 0 ? new Date(transactions[transactions.length - 1]?.timestamp * 1000) : new Date(),
+            lastSeen: transactions.length > 0 ? new Date(transactions[0]?.timestamp * 1000) : new Date(),
+            recentTransactions: transactions.map(tx => ({
+              hash: tx.hash,
+              blockHeight: tx.blockNumber,
+              from: tx.from,
+              to: tx.to || 'Contract',
+              amount: parseInt(tx.value, 16) / 1e18,
+              fee: (tx.gas * parseInt(tx.gasPrice, 16)) / 1e18,
+              timestamp: new Date(tx.timestamp * 1000),
+              type: tx.from.toLowerCase() === address.toLowerCase() ? 'sent' as const : 'received' as const
+            }))
           };
         }
         
-        const balanceData = result as { free?: string; total?: string };
+        const balanceData = balance as { free?: string; total?: string } | null;
+        // For Genesis One, generate mock transaction history for now
+        const mockTxs: AddressTransaction[] = Array.from({ length: 5 }, (_, i) => ({
+          hash: `0x${Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join('')}`,
+          blockHeight: 125847 - i * 10,
+          from: i % 2 === 0 ? address : `5${Array.from({ length: 47 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz123456789'[Math.floor(Math.random() * 58)]).join('')}`,
+          to: i % 2 === 0 ? `5${Array.from({ length: 47 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz123456789'[Math.floor(Math.random() * 58)]).join('')}` : address,
+          amount: Math.random() * 100,
+          fee: Math.random() * 0.001,
+          timestamp: new Date(Date.now() - i * 3600000),
+          type: i % 2 === 0 ? 'sent' : 'received'
+        }));
+        
         return {
           address,
-          balance: parseFloat(balanceData.free || '0') / 1e12,
-          txCount: Math.floor(Math.random() * 500),
-          firstSeen: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000),
-          lastSeen: new Date()
+          balance: parseFloat(balanceData?.free || '0') / 1e12,
+          txCount: mockTxs.length,
+          firstSeen: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
+          lastSeen: new Date(),
+          recentTransactions: mockTxs
         };
       }
     } catch (err) {

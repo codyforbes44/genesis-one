@@ -482,6 +482,77 @@ const Explorer = () => {
                     <p className="text-sm font-bold text-foreground">{formatTime(addressInfo.lastSeen)}</p>
                   </div>
                 </div>
+                
+                {/* Transaction History */}
+                {addressInfo.recentTransactions && addressInfo.recentTransactions.length > 0 && (
+                  <div className="mt-6">
+                    <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
+                      <Activity className="w-5 h-5 text-primary" />
+                      Recent Transactions
+                    </h3>
+                    <div className="space-y-2">
+                      {addressInfo.recentTransactions.map((tx, i) => (
+                        <div 
+                          key={tx.hash + i}
+                          className="p-4 rounded-lg bg-background/50 border border-primary/10 hover:border-primary/30 transition-colors"
+                        >
+                          <div className="flex items-center justify-between mb-2">
+                            <div className="flex items-center gap-2">
+                              {tx.type === 'sent' ? (
+                                <ArrowUpRight className="w-4 h-4 text-destructive" />
+                              ) : (
+                                <ArrowDownRight className="w-4 h-4 text-primary" />
+                              )}
+                              <Badge 
+                                variant="outline" 
+                                className={tx.type === 'sent' 
+                                  ? 'bg-destructive/10 text-destructive border-destructive/30' 
+                                  : 'bg-primary/10 text-primary border-primary/30'
+                                }
+                              >
+                                {tx.type === 'sent' ? 'Sent' : 'Received'}
+                              </Badge>
+                              <span className="text-sm text-muted-foreground">{formatTime(tx.timestamp)}</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <span className={`font-bold ${tx.type === 'sent' ? 'text-destructive' : 'text-primary'}`}>
+                                {tx.type === 'sent' ? '-' : '+'}{formatAmount(tx.amount)} {chainConfig.symbol}
+                              </span>
+                              <Button 
+                                variant="ghost" 
+                                size="sm" 
+                                className="h-6 w-6 p-0"
+                                onClick={() => copyToClipboard(tx.hash)}
+                              >
+                                <Copy className="w-3 h-3" />
+                              </Button>
+                            </div>
+                          </div>
+                          <div className="flex items-center justify-between text-xs">
+                            <div className="flex items-center gap-4">
+                              <span className="text-muted-foreground">
+                                Hash: <code className="text-foreground">{truncateHash(tx.hash, 10)}</code>
+                              </span>
+                              <span className="text-muted-foreground">
+                                Block: <span className="text-foreground">#{tx.blockHeight.toLocaleString()}</span>
+                              </span>
+                            </div>
+                            <span className="text-muted-foreground">
+                              Fee: {tx.fee.toFixed(6)} {chainConfig.symbol}
+                            </span>
+                          </div>
+                          <div className="mt-2 text-xs text-muted-foreground">
+                            {tx.type === 'sent' ? (
+                              <span>To: <code className="text-foreground">{truncateHash(tx.to, 10)}</code></span>
+                            ) : (
+                              <span>From: <code className="text-foreground">{truncateHash(tx.from, 10)}</code></span>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             </Card>
           )}
