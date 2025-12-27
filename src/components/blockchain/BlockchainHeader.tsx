@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
 
 const navLinks = [
-  { label: 'Home', href: '#' },
-  { label: 'Whitepaper', href: '#whitepaper' },
-  { label: 'Explorer', href: '#explorer' },
-  { label: 'Node', href: '#node' },
+  { label: 'Home', href: '#hero' },
+  { label: 'Why', href: '#why' },
+  { label: 'Roadmap', href: '#roadmap' },
+  { label: 'Specs', href: '#specs' },
   { label: 'GitHub', href: 'https://github.com', external: true },
 ];
 

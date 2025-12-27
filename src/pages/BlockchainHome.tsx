@@ -18,11 +18,21 @@ const BlockchainHome = () => {
       
       {/* Main content */}
       <main className="relative z-10">
-        <BlockchainHero />
-        <WhyGenesisOne />
-        <Roadmap />
-        <TechSpecs />
-        <GetInvolved />
+        <section id="hero">
+          <BlockchainHero />
+        </section>
+        <section id="why">
+          <WhyGenesisOne />
+        </section>
+        <section id="roadmap">
+          <Roadmap />
+        </section>
+        <section id="specs">
+          <TechSpecs />
+        </section>
+        <section id="involved">
+          <GetInvolved />
+        </section>
       </main>
       
       {/* Footer */}
