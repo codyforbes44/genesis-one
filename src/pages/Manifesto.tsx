@@ -2,7 +2,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/Footer";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Shield, TrendingUp, Users, Target, Book, Lock, Globe, Zap } from "lucide-react";
+import { Shield, Eye, Users, Code, FileCode, ExternalLink, CheckCircle2, AlertTriangle, Scale, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 
@@ -11,114 +11,130 @@ const Manifesto = () => {
 
   const principles = [
     {
-      icon: TrendingUp,
-      title: "Alpha-First Investment Philosophy",
-      description: "We pursue asymmetric risk-reward opportunities in pre-public blockchain ventures. Our institutional-grade due diligence process filters 500+ deals annually to identify the top 1% with 10x+ potential.",
-      details: [
-        "Seed & pre-seed exclusive access",
-        "80% below market entry valuations",
-        "Direct founder relationships",
-        "Pro-rata rights protection"
-      ]
-    },
-    {
       icon: Shield,
-      title: "Institutional Security Standards",
-      description: "Your capital deserves fortress-level protection. We employ the same multi-signature custody, smart contract audits, and regulatory compliance used by leading crypto hedge funds.",
+      title: "No Pre-mine",
+      description: "Every GEN1 token is mined fairly from genesis block. No insider allocation, no team tokens, no VC rounds. The chain launches with zero coins in existence—everyone starts equal.",
       details: [
-        "Multi-sig cold storage",
-        "Annual third-party audits",
-        "Insurance coverage up to $100M",
-        "Regulatory compliance (SEC, FINRA)"
+        "100% mined distribution",
+        "Zero founder allocation",
+        "No ICO, IDO, or presale",
+        "Fair launch from block 0"
       ]
     },
     {
-      icon: Users,
-      title: "Network Effect Amplification",
-      description: "Access to our 127 elite members unlocks relationships with decision-makers at every major protocol, exchange, and fund. Your network becomes your net worth.",
+      icon: Code,
+      title: "No Admin Keys",
+      description: "Once deployed, the chain operates autonomously. No backdoors, no upgrade proxies, no emergency stops. The code is the final authority—immutable and incorruptible.",
       details: [
-        "a16z, Paradigm, Sequoia connections",
-        "Founder introductions",
-        "Co-investment opportunities",
-        "Strategic advisory access"
+        "Immutable post-launch",
+        "No sudo privileges",
+        "No governance override",
+        "Code-enforced rules only"
       ]
     },
     {
-      icon: Target,
-      title: "Data-Driven Decision Making",
-      description: "AI-powered analytics, on-chain intelligence, and proprietary scoring models give you the information edge needed for consistent outperformance.",
+      icon: Eye,
+      title: "No Lies",
+      description: "Complete transparency from day one. Every line of code is open-source. Every decision is documented. Every claim is verifiable on-chain. We prove; we don't promise.",
       details: [
-        "24/7 market surveillance",
-        "ML-powered deal scoring",
-        "Real-time portfolio analytics",
-        "Predictive risk modeling"
+        "Full open-source codebase",
+        "Public development roadmap",
+        "Verifiable on-chain claims",
+        "No marketing hype"
+      ]
+    },
+    {
+      icon: Scale,
+      title: "Restitution-Native",
+      description: "Built with fraud recovery at its core. The Restitution.dev registry tracks scam wallets and enables victims to stake claims. Justice isn't an afterthought—it's architecture.",
+      details: [
+        "On-chain victim registry",
+        "Clawback mechanisms",
+        "Scam wallet tracking",
+        "Decentralized arbitration"
       ]
     }
   ];
 
   const manifesto = {
-    vision: "To become the world's premier blockchain investment syndicate for ultra-high-net-worth individuals seeking institutional-grade opportunities in decentralized finance.",
-    mission: "We democratize access to elite crypto deals while maintaining the highest standards of security, transparency, and returns. Our members represent the convergence of traditional finance expertise and blockchain innovation.",
+    vision: "To become the antidote to crypto fraud—a blockchain that proves its honesty through code, not claims. We exist to demonstrate that decentralized systems can be built without deception.",
+    mission: "We are building infrastructure that makes lying unprofitable and honesty verifiable. Genesis One is not just a blockchain; it's a statement that the industry can do better.",
     values: [
       {
-        title: "Excellence",
-        description: "We accept only the top 1% of deals and the top 1% of investors."
+        title: "Radical Transparency",
+        description: "If it can't be verified, it shouldn't be trusted. Every action, allocation, and decision is on-chain."
       },
       {
-        title: "Transparency",
-        description: "Full disclosure of fees, conflicts, and performance metrics."
+        title: "Fair Distribution",
+        description: "No insider advantages. The only way to acquire GEN1 is to mine it or earn it through contribution."
       },
       {
-        title: "Long-term Thinking",
-        description: "Building generational wealth, not chasing quick profits."
+        title: "Community Governance",
+        description: "After launch, the network belongs to its participants. On-chain voting decides the future."
       },
       {
-        title: "Community",
-        description: "Collaborative success through knowledge sharing and co-investment."
+        title: "Technical Excellence",
+        description: "Built on Substrate with SHA-256 PoW. Security through proven cryptography, not promises."
       }
     ]
   };
 
-  const trackRecord = [
-    { year: "2020", aum: "$47M", roi: "+892%", deals: "12", exits: "3" },
-    { year: "2021", aum: "$340M", roi: "+1,247%", deals: "23", exits: "8" },
-    { year: "2022", aum: "$580M", roi: "+156%", deals: "19", exits: "5" },
-    { year: "2023", aum: "$1.4B", roi: "+423%", deals: "31", exits: "12" },
-    { year: "2024", aum: "$2.8B", roi: "+347%", deals: "28", exits: "11" }
+  const ecosystem = [
+    {
+      name: "Kernel.cool",
+      description: "AI-powered dApp development platform for rapid prototyping on Genesis One",
+      url: "#"
+    },
+    {
+      name: "SolStack.me",
+      description: "Cross-chain bridge enabling seamless asset transfers between Solana and GEN1",
+      url: "#"
+    },
+    {
+      name: "Restitution.dev",
+      description: "Fraud recovery registry and victim compensation infrastructure",
+      url: "#"
+    }
   ];
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(45_90%_60%/0.08),transparent_50%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(var(--primary)/0.08),transparent_50%)]" />
       <Header />
       
       <main className="container mx-auto px-4 py-8 relative z-10">
         <div className="max-w-5xl mx-auto">
           {/* Hero */}
           <div className="text-center mb-20 pt-16">
-            <Badge className="mb-6 px-6 py-2 text-sm font-semibold bg-secondary/10 text-secondary border-secondary/30">
-              <Book className="w-4 h-4 mr-2" />
-              INVESTMENT MANIFESTO
+            <Badge className="mb-6 px-6 py-2 text-sm font-semibold bg-destructive/10 text-destructive border-destructive/30">
+              <AlertTriangle className="w-4 h-4 mr-2" />
+              ANTI-SCAM MANIFESTO
             </Badge>
-            <h1 className="text-6xl md:text-8xl font-bold mb-6 bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">
-              Our Philosophy
+            <h1 className="text-5xl md:text-7xl font-bold mb-6 text-foreground">
+              No Pre-mine.
+              <br />
+              <span className="bg-gradient-to-r from-primary via-accent to-secondary bg-clip-text text-transparent">
+                No Admin Keys.
+              </span>
+              <br />
+              No Lies.
             </h1>
-            <p className="text-xl md:text-2xl text-muted-foreground leading-relaxed">
-              Building the future of wealth through blockchain innovation
+            <p className="text-xl md:text-2xl text-muted-foreground leading-relaxed max-w-3xl mx-auto">
+              We don't sell dreams. We build blocks.
             </p>
           </div>
 
           {/* Vision & Mission */}
-          <Card className="p-12 mb-12 bg-card/80 backdrop-blur-xl border-2 border-secondary/20">
+          <Card className="p-12 mb-12 bg-card/80 backdrop-blur-xl border-2 border-primary/20">
             <div className="space-y-8">
               <div>
-                <h2 className="text-3xl font-bold text-secondary mb-4">Our Vision</h2>
+                <h2 className="text-3xl font-bold text-primary mb-4">Our Vision</h2>
                 <p className="text-lg text-muted-foreground leading-relaxed">
                   {manifesto.vision}
                 </p>
               </div>
               <div>
-                <h2 className="text-3xl font-bold text-primary mb-4">Our Mission</h2>
+                <h2 className="text-3xl font-bold text-accent mb-4">Our Mission</h2>
                 <p className="text-lg text-muted-foreground leading-relaxed">
                   {manifesto.mission}
                 </p>
@@ -126,20 +142,44 @@ const Manifesto = () => {
             </div>
           </Card>
 
+          {/* The Problem */}
+          <Card className="p-8 mb-12 bg-destructive/5 border-2 border-destructive/20">
+            <h2 className="text-2xl font-bold text-destructive mb-4">The Problem We're Solving</h2>
+            <p className="text-muted-foreground leading-relaxed mb-6">
+              The crypto industry has a trust problem. Pre-mines give insiders unfair advantages. 
+              Admin keys enable rug pulls. Marketing promises outpace technical reality. 
+              Victims have no recourse when projects fail or founders disappear.
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="p-4 rounded-lg bg-background/50 border border-destructive/20 text-center">
+                <div className="text-2xl font-bold text-destructive mb-1">$14B+</div>
+                <div className="text-sm text-muted-foreground">Lost to crypto scams in 2023</div>
+              </div>
+              <div className="p-4 rounded-lg bg-background/50 border border-destructive/20 text-center">
+                <div className="text-2xl font-bold text-destructive mb-1">~95%</div>
+                <div className="text-sm text-muted-foreground">Tokens have insider pre-allocation</div>
+              </div>
+              <div className="p-4 rounded-lg bg-background/50 border border-destructive/20 text-center">
+                <div className="text-2xl font-bold text-destructive mb-1">Near Zero</div>
+                <div className="text-sm text-muted-foreground">Victim recovery rate</div>
+              </div>
+            </div>
+          </Card>
+
           {/* Core Principles */}
           <div className="mb-20">
             <h2 className="text-4xl font-bold text-center mb-12 text-foreground">
-              Investment Principles
+              Founding Principles
             </h2>
             <div className="space-y-8">
               {principles.map((principle, i) => (
-                <Card key={i} className="p-8 bg-card/80 backdrop-blur-xl border-2 border-primary/20 hover:border-secondary/40 transition-all group">
+                <Card key={i} className="p-8 bg-card/80 backdrop-blur-xl border-2 border-primary/20 hover:border-accent/40 transition-all group">
                   <div className="flex gap-6">
-                    <div className="w-16 h-16 rounded-2xl bg-secondary/10 border-2 border-secondary/30 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
-                      <principle.icon className="w-8 h-8 text-secondary" />
+                    <div className="w-16 h-16 rounded-2xl bg-primary/10 border-2 border-primary/30 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+                      <principle.icon className="w-8 h-8 text-primary" />
                     </div>
                     <div className="flex-1 space-y-4">
-                      <h3 className="text-2xl font-bold text-foreground group-hover:text-secondary transition-colors">
+                      <h3 className="text-2xl font-bold text-foreground group-hover:text-primary transition-colors">
                         {principle.title}
                       </h3>
                       <p className="text-muted-foreground leading-relaxed">
@@ -148,7 +188,7 @@ const Manifesto = () => {
                       <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         {principle.details.map((detail, j) => (
                           <li key={j} className="flex items-center gap-2 text-sm text-muted-foreground">
-                            <div className="w-1.5 h-1.5 rounded-full bg-success" />
+                            <CheckCircle2 className="w-4 h-4 text-primary flex-shrink-0" />
                             {detail}
                           </li>
                         ))}
@@ -175,76 +215,53 @@ const Manifesto = () => {
             </div>
           </div>
 
-          {/* Track Record */}
+          {/* Ecosystem */}
           <div className="mb-20">
             <h2 className="text-4xl font-bold text-center mb-12 text-foreground">
-              5-Year Track Record
+              Ecosystem Projects
             </h2>
-            <Card className="p-8 bg-card/80 backdrop-blur-xl border-2 border-secondary/20">
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr className="border-b border-primary/20">
-                      <th className="text-left py-4 px-4 text-muted-foreground font-semibold">Year</th>
-                      <th className="text-left py-4 px-4 text-muted-foreground font-semibold">AUM</th>
-                      <th className="text-left py-4 px-4 text-muted-foreground font-semibold">Returns</th>
-                      <th className="text-left py-4 px-4 text-muted-foreground font-semibold">Deals</th>
-                      <th className="text-left py-4 px-4 text-muted-foreground font-semibold">Exits</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {trackRecord.map((record, i) => (
-                      <tr key={i} className="border-b border-primary/10 hover:bg-primary/5 transition-colors">
-                        <td className="py-4 px-4 font-semibold text-foreground">{record.year}</td>
-                        <td className="py-4 px-4 text-foreground">{record.aum}</td>
-                        <td className="py-4 px-4 text-success font-bold">{record.roi}</td>
-                        <td className="py-4 px-4 text-muted-foreground">{record.deals}</td>
-                        <td className="py-4 px-4 text-accent font-semibold">{record.exits}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <div className="mt-6 pt-6 border-t border-primary/20 grid grid-cols-3 gap-6 text-center">
-                <div>
-                  <div className="text-3xl font-bold text-secondary mb-1">347%</div>
-                  <div className="text-sm text-muted-foreground">Avg Annual ROI</div>
-                </div>
-                <div>
-                  <div className="text-3xl font-bold text-success mb-1">$2.8B</div>
-                  <div className="text-sm text-muted-foreground">Current AUM</div>
-                </div>
-                <div>
-                  <div className="text-3xl font-bold text-accent mb-1">23</div>
-                  <div className="text-sm text-muted-foreground">Unicorn Exits</div>
-                </div>
-              </div>
-            </Card>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {ecosystem.map((project, i) => (
+                <Card key={i} className="p-6 bg-card/80 backdrop-blur-xl border-2 border-primary/20 hover:border-secondary/40 transition-all group">
+                  <div className="flex items-start justify-between mb-4">
+                    <h3 className="text-xl font-bold text-foreground group-hover:text-secondary transition-colors">
+                      {project.name}
+                    </h3>
+                    <ExternalLink className="w-4 h-4 text-muted-foreground group-hover:text-secondary" />
+                  </div>
+                  <p className="text-sm text-muted-foreground">{project.description}</p>
+                </Card>
+              ))}
+            </div>
           </div>
 
           {/* CTA */}
-          <Card className="p-12 bg-gradient-to-br from-secondary/10 to-primary/5 border-2 border-secondary/30 text-center">
+          <Card className="p-12 bg-gradient-to-br from-primary/10 to-accent/5 border-2 border-primary/30 text-center">
+            <Heart className="w-12 h-12 mx-auto mb-6 text-primary" />
             <h3 className="text-3xl font-bold mb-4 text-foreground">
-              Ready to Join the Elite?
+              Join the Movement
             </h3>
             <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
-              Applications are reviewed quarterly. Membership is limited to 200 active investors.
+              Genesis One launches May 2026. Contribute code, run a node, or simply spread the word. 
+              No investment required—just conviction.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button 
                 size="lg"
-                className="bg-gradient-to-r from-secondary to-secondary/80 hover:from-secondary/90 hover:to-secondary/70 text-secondary-foreground font-bold px-10 py-6 shadow-[0_0_30px_rgba(255,215,0,0.3)]"
-                onClick={() => navigate("/membership")}
+                className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-10 py-6"
+                onClick={() => navigate("/whitepaper")}
               >
-                Apply for Membership
+                <FileCode className="w-5 h-5 mr-2" />
+                Read Whitepaper
               </Button>
               <Button 
                 size="lg"
                 variant="outline"
-                className="border-2 border-primary/50 text-primary hover:bg-primary/10 font-semibold px-10 py-6"
-                onClick={() => navigate("/library")}
+                className="border-2 border-accent/50 text-accent hover:bg-accent/10 font-semibold px-10 py-6"
+                onClick={() => window.open("https://github.com", "_blank")}
               >
-                Explore Research
+                <Code className="w-5 h-5 mr-2" />
+                View on GitHub
               </Button>
             </div>
           </Card>

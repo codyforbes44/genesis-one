@@ -25,7 +25,7 @@ const specs = [
   {
     icon: TrendingDown,
     label: 'Halving',
-    value: 'Every 4 years',
+    value: 'Every ~24 days',
   },
   {
     icon: Calendar,

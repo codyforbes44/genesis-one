@@ -1,34 +1,32 @@
 import { useState, useEffect } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, ChevronDown } from 'lucide-react';
+import { useNavigate, useLocation } from 'react-router-dom';
 
 const navLinks = [
-  { label: 'Home', href: '#hero', id: 'hero' },
-  { label: 'Why', href: '#why', id: 'why' },
-  { label: 'Roadmap', href: '#roadmap', id: 'roadmap' },
-  { label: 'Specs', href: '#specs', id: 'specs' },
+  { label: 'Home', href: '/' },
+  { label: 'Blockchain', href: '/blockchain', id: 'hero' },
   { label: 'Whitepaper', href: '/whitepaper' },
+  { label: 'Network', href: '/network' },
+  { label: 'Docs', href: '/documentation' },
+  { label: 'Community', href: '/community' },
   { label: 'GitHub', href: 'https://github.com', external: true },
 ];
 
 export const BlockchainHeader = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('hero');
+  const navigate = useNavigate();
+  const location = useLocation();
 
   useEffect(() => {
     const handleScroll = () => {
-      const sections = navLinks
-        .filter(link => link.id)
-        .map(link => ({
-          id: link.id!,
-          element: document.getElementById(link.id!),
-        }));
-
+      const sections = ['hero', 'why', 'roadmap', 'specs'];
       const scrollPosition = window.scrollY + 150;
 
       for (let i = sections.length - 1; i >= 0; i--) {
-        const section = sections[i];
-        if (section.element && section.element.offsetTop <= scrollPosition) {
-          setActiveSection(section.id);
+        const element = document.getElementById(sections[i]);
+        if (element && element.offsetTop <= scrollPosition) {
+          setActiveSection(sections[i]);
           break;
         }
       }
@@ -39,19 +37,41 @@ export const BlockchainHeader = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  const handleNavClick = (link: typeof navLinks[0]) => {
+    if (link.external) {
+      window.open(link.href, '_blank');
+    } else if (link.href.startsWith('#')) {
+      const element = document.getElementById(link.href.slice(1));
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth' });
+      }
+    } else {
+      navigate(link.href);
+    }
+    setMobileMenuOpen(false);
+  };
+
+  const isActive = (link: typeof navLinks[0]) => {
+    if (link.external) return false;
+    return location.pathname === link.href;
+  };
+
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-border/50">
       <div className="container mx-auto px-4 py-4">
         <div className="flex items-center justify-between">
           {/* Logo & Branding */}
-          <div className="flex flex-col">
+          <button 
+            onClick={() => navigate('/')}
+            className="flex flex-col text-left hover:opacity-80 transition-opacity"
+          >
             <h1 className="font-serif text-2xl md:text-3xl font-semibold text-foreground tracking-wide">
               רֵאשִׁית אֶחָד
             </h1>
             <span className="text-xs md:text-sm text-muted-foreground tracking-widest uppercase">
               Genesis One
             </span>
-          </div>
+          </button>
 
           {/* Center Tagline - Hidden on mobile */}
           <div className="hidden lg:flex flex-col items-center text-center">
@@ -59,20 +79,18 @@ export const BlockchainHeader = () => {
               The First Honest Chain
             </p>
             <p className="text-xs text-muted-foreground">
-              We don't sell dreams. We build blocks.
+              No pre-mine. No admin keys. No lies.
             </p>
           </div>
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center gap-6">
             {navLinks.map((link) => (
-              <a
+              <button
                 key={link.label}
-                href={link.href}
-                target={link.external ? '_blank' : undefined}
-                rel={link.external ? 'noopener noreferrer' : undefined}
+                onClick={() => handleNavClick(link)}
                 className={`group relative text-sm transition-colors duration-200 py-1 ${
-                  !link.external && activeSection === link.id
+                  isActive(link)
                     ? 'text-primary font-medium'
                     : 'text-muted-foreground hover:text-primary'
                 }`}
@@ -80,12 +98,12 @@ export const BlockchainHeader = () => {
                 {link.label}
                 <span
                   className={`absolute bottom-0 left-0 h-0.5 bg-primary transition-all duration-300 origin-left ${
-                    !link.external && activeSection === link.id
+                    isActive(link)
                       ? 'w-full scale-x-100'
                       : 'w-full scale-x-0 group-hover:scale-x-100'
                   }`}
                 />
-              </a>
+              </button>
             ))}
           </nav>
 
@@ -111,20 +129,17 @@ export const BlockchainHeader = () => {
           <nav className="md:hidden mt-4 pb-4 border-t border-border/50 pt-4">
             <div className="flex flex-col gap-3">
               {navLinks.map((link) => (
-                <a
+                <button
                   key={link.label}
-                  href={link.href}
-                  target={link.external ? '_blank' : undefined}
-                  rel={link.external ? 'noopener noreferrer' : undefined}
-                  className={`text-sm transition-colors duration-200 py-1 ${
-                    !link.external && activeSection === link.id
+                  onClick={() => handleNavClick(link)}
+                  className={`text-sm text-left transition-colors duration-200 py-1 ${
+                    isActive(link)
                       ? 'text-primary font-medium'
                       : 'text-muted-foreground hover:text-primary'
                   }`}
-                  onClick={() => setMobileMenuOpen(false)}
                 >
                   {link.label}
-                </a>
+                </button>
               ))}
             </div>
           </nav>
