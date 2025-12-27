@@ -196,6 +196,58 @@ async function ethGetBalance(address: string) {
   };
 }
 
+async function ethGetAddressTransactions(address: string, count: number = 10) {
+  // For Ethereum, we need to scan recent blocks for transactions involving this address
+  // Note: In production, you'd use Etherscan API or a indexer for better performance
+  const blockNumberHex = await queryEthereumNode('eth_blockNumber') as string;
+  const latestBlockNum = hexToNumber(blockNumberHex);
+  
+  const transactions: unknown[] = [];
+  // Scan last 50 blocks for transactions (this is a simplified approach)
+  for (let i = 0; i < 50 && transactions.length < count; i++) {
+    const blockNum = latestBlockNum - i;
+    if (blockNum < 0) break;
+    
+    try {
+      const block = await queryEthereumNode('eth_getBlockByNumber', [numberToHex(blockNum), true]) as {
+        number: string;
+        timestamp: string;
+        transactions: Array<{
+          hash: string;
+          from: string;
+          to: string | null;
+          value: string;
+          gas: string;
+          gasPrice: string;
+        }>;
+      };
+      
+      if (block?.transactions) {
+        for (const tx of block.transactions) {
+          // Check if address is sender or receiver
+          if (tx.from?.toLowerCase() === address.toLowerCase() || 
+              tx.to?.toLowerCase() === address.toLowerCase()) {
+            transactions.push({
+              hash: tx.hash,
+              blockNumber: hexToNumber(block.number),
+              timestamp: hexToNumber(block.timestamp),
+              from: tx.from,
+              to: tx.to,
+              value: tx.value,
+              gas: hexToNumber(tx.gas),
+              gasPrice: tx.gasPrice
+            });
+            if (transactions.length >= count) break;
+          }
+        }
+      }
+    } catch (e) {
+      console.error(`Failed to scan block ${blockNum} for address transactions:`, e);
+    }
+  }
+  return transactions;
+}
+
 async function ethGetNetworkStats() {
   const [blockNumber, gasPrice, chainId] = await Promise.all([
     queryEthereumNode('eth_blockNumber'),
@@ -262,6 +314,10 @@ serve(async (req) => {
         case 'getBalance':
           if (!params?.address) throw new Error('Address is required');
           result = await ethGetBalance(params.address);
+          break;
+        case 'getAddressTransactions':
+          if (!params?.address) throw new Error('Address is required');
+          result = await ethGetAddressTransactions(params.address, params?.count || 10);
           break;
         case 'getNetworkStats':
           result = await ethGetNetworkStats();
