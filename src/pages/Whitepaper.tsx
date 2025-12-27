@@ -6,6 +6,7 @@ import { useScrollAnimation } from "@/hooks/useScrollAnimation";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { oneDark } from "react-syntax-highlighter/dist/esm/styles/prism";
+import { TokenomicsCharts } from "@/components/blockchain/TokenomicsCharts";
 
 const tableOfContents = [
   { id: "abstract", label: "1. Abstract", icon: FileText },
@@ -541,6 +542,9 @@ export default function Whitepaper() {
                 <p className="text-sm text-muted-foreground mt-4">
                   The full supply is effectively minted by year ~3.71, with tail emissions becoming insignificant after Halving 20.
                 </p>
+
+                {/* Interactive Charts */}
+                <TokenomicsCharts />
 
                 <div className="mt-6 p-4 bg-destructive/10 border border-destructive/20 rounded-lg">
                   <p className="text-sm text-muted-foreground">
