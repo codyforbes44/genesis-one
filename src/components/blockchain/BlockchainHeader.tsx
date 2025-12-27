@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
-import { Menu, X, ChevronDown } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import genesisLogo from "@/assets/chains/genesis.svg";
 
 const navLinks = [
   { label: 'Home', href: '/' },
@@ -63,14 +64,21 @@ export const BlockchainHeader = () => {
           {/* Logo & Branding */}
           <button 
             onClick={() => navigate('/')}
-            className="flex flex-col text-left hover:opacity-80 transition-opacity"
+            className="flex items-center gap-3 text-left hover:opacity-80 transition-opacity"
           >
-            <h1 className="font-serif text-2xl md:text-3xl font-semibold text-foreground tracking-wide">
-              רֵאשִׁית אֶחָד
-            </h1>
-            <span className="text-xs md:text-sm text-muted-foreground tracking-widest uppercase">
-              Genesis One
-            </span>
+            <img 
+              src={genesisLogo} 
+              alt="Genesis One" 
+              className="w-10 h-10 md:w-12 md:h-12 drop-shadow-[0_0_12px_rgba(0,212,170,0.4)]"
+            />
+            <div className="flex flex-col">
+              <h1 className="font-serif text-xl md:text-2xl font-semibold text-foreground tracking-wide">
+                רֵאשִׁית אֶחָד
+              </h1>
+              <span className="text-xs text-muted-foreground tracking-widest uppercase">
+                Genesis One
+              </span>
+            </div>
           </button>
 
           {/* Center Tagline - Hidden on mobile */}

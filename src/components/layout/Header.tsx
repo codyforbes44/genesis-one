@@ -28,9 +28,9 @@ import {
   LogIn, 
   Shield, 
   Menu, 
-  Sparkles,
   ChevronRight,
 } from "lucide-react";
+import genesisLogo from "@/assets/chains/genesis.svg";
 import { cn } from "@/lib/utils";
 import {
   primaryNavItems,
@@ -90,9 +90,11 @@ export const Header = () => {
         <div className="flex items-center justify-between h-14 sm:h-16">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2 group flex-shrink-0">
-            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-gradient-to-br from-secondary to-accent flex items-center justify-center shadow-[0_0_20px_rgba(255,215,0,0.3)]">
-              <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-secondary-foreground" />
-            </div>
+            <img 
+              src={genesisLogo} 
+              alt="Genesis One" 
+              className="w-8 h-8 sm:w-10 sm:h-10 drop-shadow-[0_0_12px_rgba(0,212,170,0.4)]"
+            />
             <div className="hidden sm:block">
               <span className="text-base sm:text-xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
                 רֵאשִׁית אֶחָד
@@ -275,9 +277,11 @@ export const Header = () => {
             <SheetContent side="right" className="w-[300px] sm:w-[350px] p-0">
               <SheetHeader className="p-4 border-b border-primary/10">
                 <SheetTitle className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-secondary to-accent flex items-center justify-center">
-                    <Sparkles className="w-4 h-4 text-secondary-foreground" />
-                  </div>
+                  <img 
+                    src={genesisLogo} 
+                    alt="Genesis One" 
+                    className="w-8 h-8"
+                  />
                   <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
                     Menu
                   </span>
