@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { SkipToContent } from "./hooks/useAccessibility";
+import BlockchainHome from "./pages/BlockchainHome";
 import Home from "./pages/Home";
 import Manifesto from "./pages/Manifesto";
 import Membership from "./pages/Membership";
@@ -58,7 +59,11 @@ const App = () => (
         <PWAInstallPrompt />
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Home />} />
+          {/* New blockchain landing page */}
+          <Route path="/" element={<BlockchainHome />} />
+          
+          {/* Legacy investor portal (accessible via /portal) */}
+          <Route path="/portal" element={<Home />} />
           <Route path="/manifesto" element={<Manifesto />} />
           <Route path="/membership" element={<Membership />} />
           <Route path="/network" element={<Network />} />
