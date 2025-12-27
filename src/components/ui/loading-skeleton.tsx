@@ -57,13 +57,29 @@ export const PageHeaderSkeleton = () => (
 );
 
 // Stats grid skeleton
-export const StatsGridSkeleton = ({ count = 4 }: { count?: number }) => (
-  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-    {Array.from({ length: count }).map((_, i) => (
-      <StatCardSkeleton key={i} />
-    ))}
-  </div>
-);
+export const StatsGridSkeleton = ({ 
+  count = 4, 
+  columns 
+}: { 
+  count?: number;
+  /** Number of columns on md+ screens (default: matches count, max 4) */
+  columns?: number;
+}) => {
+  const cols = columns ?? Math.min(count, 4);
+  const gridClass = cols === 3 
+    ? "grid grid-cols-1 md:grid-cols-3 gap-4"
+    : cols === 2
+    ? "grid grid-cols-2 gap-4"
+    : "grid grid-cols-2 md:grid-cols-4 gap-4";
+  
+  return (
+    <div className={gridClass}>
+      {Array.from({ length: count }).map((_, i) => (
+        <StatCardSkeleton key={i} />
+      ))}
+    </div>
+  );
+};
 
 // Dashboard skeleton layout
 export const DashboardSkeleton = () => (

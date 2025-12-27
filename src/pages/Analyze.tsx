@@ -1,51 +1,17 @@
-import { useState, useEffect, useCallback } from "react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Card } from "@/components/ui/card";
 import { Search, TrendingUp, BarChart3, Zap } from "lucide-react";
 import { TokenAnalyzer } from "@/components/analyze/TokenAnalyzer";
-import { supabase } from "@/integrations/supabase/client";
-import { useNavigate } from "react-router-dom";
 import { StatsGridSkeleton, CardSkeleton } from "@/components/ui/loading-skeleton";
 import { InlineError } from "@/components/ErrorBoundary";
 import { useLoadingAnnounce } from "@/hooks/useAccessibility";
+import { useSession } from "@/hooks/useSession";
+import { PageHero } from "@/components/layout/PageHero";
 
 const Analyze = () => {
-  const navigate = useNavigate();
-  const [user, setUser] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<Error | null>(null);
-
-  const loadSession = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
-      if (sessionError) throw sessionError;
-      if (!session) {
-        navigate("/auth");
-        return;
-      }
-      setUser(session.user);
-    } catch (err) {
-      setError(err instanceof Error ? err : new Error("Failed to load session"));
-    } finally {
-      setLoading(false);
-    }
-  }, [navigate]);
-
-  useEffect(() => {
-    loadSession();
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!session) {
-        navigate("/auth");
-      } else {
-        setUser(session.user);
-      }
-    });
-
-    return () => subscription.unsubscribe();
-  }, [navigate, loadSession]);
+  const { user, loading, error, retry } = useSession({ 
+    redirectOnUnauthenticated: "/auth" 
+  });
 
   useLoadingAnnounce(loading, "Token analyzer loaded");
 
@@ -53,7 +19,7 @@ const Analyze = () => {
     return (
       <MainLayout className="cyber-grid">
         <div className="container mx-auto px-4 py-8">
-          <InlineError message={error.message} onRetry={loadSession} />
+          <InlineError message={error.message} onRetry={retry} />
         </div>
       </MainLayout>
     );
@@ -63,24 +29,18 @@ const Analyze = () => {
     <MainLayout className="cyber-grid">
       <main className="container mx-auto px-4 py-8" role="main" aria-label="Token analysis tools">
         <div className="max-w-7xl mx-auto">
-          {/* Hero Section */}
-          <header className="text-center mb-12">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-6">
-              <BarChart3 className="w-5 h-5 text-primary" aria-hidden="true" />
-              <span className="text-sm font-medium text-primary">Token Analysis</span>
-            </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">
-              Deep Token Insights
-            </h1>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              AI-powered analysis of tokenomics, holder distribution, liquidity metrics, and smart contract security
-            </p>
-          </header>
+          <PageHero
+            icon={BarChart3}
+            badgeText="Token Analysis"
+            title="Deep Token Insights"
+            description="AI-powered analysis of tokenomics, holder distribution, liquidity metrics, and smart contract security"
+            size="large"
+          />
 
           {/* Features */}
           {loading ? (
             <div className="mb-12">
-              <StatsGridSkeleton count={3} />
+              <StatsGridSkeleton count={3} columns={3} />
             </div>
           ) : (
             <section 
