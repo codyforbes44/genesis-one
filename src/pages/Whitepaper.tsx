@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { FileText, Shield, Cpu, Coins, Users, Calendar, AlertTriangle, Code, ChevronDown, ChevronUp, ExternalLink } from "lucide-react";
 import { BlockchainHeader } from "@/components/blockchain/BlockchainHeader";
 import { BlockchainFooter } from "@/components/blockchain/BlockchainFooter";
@@ -8,6 +8,8 @@ import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { oneDark } from "react-syntax-highlighter/dist/esm/styles/prism";
 import { TokenomicsCharts } from "@/components/blockchain/TokenomicsCharts";
 import { ReadingProgress } from "@/components/blockchain/ReadingProgress";
+import { ScrollToTop } from "@/components/blockchain/ScrollToTop";
+import { MobileTOC } from "@/components/blockchain/MobileTOC";
 
 const tableOfContents = [
   { id: "abstract", label: "1. Abstract", icon: FileText },
@@ -312,9 +314,35 @@ function CodeBlock({ code, title, language = "rust" }: { code: string; title: st
 }
 
 export default function Whitepaper() {
-  const scrollToSection = (id: string) => {
+  const [activeSection, setActiveSection] = useState("abstract");
+
+  // Track active section with IntersectionObserver
+  useEffect(() => {
+    const observers: IntersectionObserver[] = [];
+    
+    tableOfContents.forEach((item) => {
+      const element = document.getElementById(item.id);
+      if (!element) return;
+      
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) {
+            setActiveSection(item.id);
+          }
+        },
+        { rootMargin: "-20% 0px -70% 0px", threshold: 0 }
+      );
+      
+      observer.observe(element);
+      observers.push(observer);
+    });
+    
+    return () => observers.forEach((obs) => obs.disconnect());
+  }, []);
+
+  const scrollToSection = useCallback((id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-  };
+  }, []);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -347,22 +375,30 @@ export default function Whitepaper() {
 
         <div className="container mx-auto px-4">
           <div className="flex flex-col lg:flex-row gap-8 max-w-7xl mx-auto">
-            {/* Table of Contents - Sticky Sidebar */}
-            <aside className="lg:w-64 shrink-0">
-              <nav className="lg:sticky lg:top-24 p-4 bg-card/50 border border-border/50 rounded-lg">
+            {/* Table of Contents - Sticky Sidebar (Desktop) */}
+            <aside className="hidden lg:block lg:w-64 shrink-0">
+              <nav className="lg:sticky lg:top-24 p-4 bg-card/50 border border-border/50 rounded-lg" aria-label="Table of contents">
                 <h3 className="font-semibold mb-4 text-sm uppercase tracking-wider text-muted-foreground">Contents</h3>
-                <ul className="space-y-2">
-                  {tableOfContents.map((item) => (
-                    <li key={item.id}>
-                      <button
-                        onClick={() => scrollToSection(item.id)}
-                        className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors w-full text-left py-1"
-                      >
-                        <item.icon className="w-4 h-4 shrink-0" />
-                        <span className="truncate">{item.label}</span>
-                      </button>
-                    </li>
-                  ))}
+                <ul className="space-y-1">
+                  {tableOfContents.map((item) => {
+                    const isActive = activeSection === item.id;
+                    return (
+                      <li key={item.id}>
+                        <button
+                          onClick={() => scrollToSection(item.id)}
+                          className={`flex items-center gap-2 text-sm w-full text-left py-1.5 px-2 rounded-md transition-all duration-200 ${
+                            isActive
+                              ? "bg-primary/10 text-primary border-l-2 border-primary -ml-0.5 pl-2.5"
+                              : "text-muted-foreground hover:text-foreground hover:bg-card/80"
+                          }`}
+                          aria-current={isActive ? "location" : undefined}
+                        >
+                          <item.icon className="w-4 h-4 shrink-0" />
+                          <span className="truncate">{item.label}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
                 </ul>
               </nav>
             </aside>
@@ -506,7 +542,7 @@ export default function Whitepaper() {
                   </div>
                   <div className="p-4 bg-gradient-to-br from-secondary/10 to-secondary/5 border border-secondary/20 rounded-lg">
                     <div className="text-3xl font-bold text-secondary mb-1">210,000</div>
-                    <div className="text-sm text-muted-foreground">Blocks per Halving (~4 years)</div>
+                    <div className="text-sm text-muted-foreground">Blocks per Halving (~24 days)</div>
                   </div>
                   <div className="p-4 bg-gradient-to-br from-green-500/10 to-green-500/5 border border-green-500/20 rounded-lg">
                     <div className="text-3xl font-bold text-green-500 mb-1">100%</div>
@@ -727,6 +763,14 @@ export default function Whitepaper() {
       </main>
 
       <BlockchainFooter />
+      
+      {/* Floating UI Elements */}
+      <ScrollToTop />
+      <MobileTOC 
+        items={tableOfContents} 
+        activeSection={activeSection} 
+        onNavigate={scrollToSection} 
+      />
     </div>
   );
 }
