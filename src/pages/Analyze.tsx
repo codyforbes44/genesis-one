@@ -1,6 +1,6 @@
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Card } from "@/components/ui/card";
-import { Search, TrendingUp, BarChart3, Zap } from "lucide-react";
+import { Search, TrendingUp, BarChart3, Zap, Twitter, Newspaper, Globe } from "lucide-react";
 import { TokenAnalyzer } from "@/components/analyze/TokenAnalyzer";
 import { StatsGridSkeleton, CardSkeleton } from "@/components/ui/loading-skeleton";
 import { InlineError } from "@/components/ErrorBoundary";
@@ -33,7 +33,7 @@ const Analyze = () => {
             icon={BarChart3}
             badgeText="Token Analysis"
             title="Deep Token Insights"
-            description="AI-powered analysis of tokenomics, holder distribution, liquidity metrics, and smart contract security"
+            description="AI-powered analysis with real-time data from X, news, and web sources powered by xAI Grok"
             size="large"
           />
 
@@ -49,35 +49,35 @@ const Analyze = () => {
             >
               <Card className="p-6 bg-card/50 backdrop-blur-sm border-primary/20">
                 <div className="flex items-center gap-4 mb-4">
-                  <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center">
-                    <Search className="w-6 h-6 text-primary" aria-hidden="true" />
+                  <div className="w-12 h-12 rounded-lg bg-[#1DA1F2]/10 flex items-center justify-center">
+                    <Twitter className="w-6 h-6 text-[#1DA1F2]" />
                   </div>
-                  <h2 className="font-semibold text-lg">Smart Search</h2>
+                  <h2 className="font-semibold text-lg">X Social Intelligence</h2>
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  Search by address, symbol, or name across multiple chains
-                </p>
-              </Card>
-              <Card className="p-6 bg-card/50 backdrop-blur-sm border-primary/20">
-                <div className="flex items-center gap-4 mb-4">
-                  <div className="w-12 h-12 rounded-lg bg-secondary/10 flex items-center justify-center">
-                    <TrendingUp className="w-6 h-6 text-secondary" aria-hidden="true" />
-                  </div>
-                  <h2 className="font-semibold text-lg">Real-Time Data</h2>
-                </div>
-                <p className="text-sm text-muted-foreground">
-                  Live price feeds, volume tracking, and holder analytics
+                  Real-time sentiment analysis, influencer tracking, and trending narratives from X
                 </p>
               </Card>
               <Card className="p-6 bg-card/50 backdrop-blur-sm border-primary/20">
                 <div className="flex items-center gap-4 mb-4">
                   <div className="w-12 h-12 rounded-lg bg-accent/10 flex items-center justify-center">
-                    <Zap className="w-6 h-6 text-accent" aria-hidden="true" />
+                    <Newspaper className="w-6 h-6 text-accent" />
                   </div>
-                  <h2 className="font-semibold text-lg">AI Insights</h2>
+                  <h2 className="font-semibold text-lg">News Coverage</h2>
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  Automated risk scoring and opportunity detection
+                  Latest news articles and media coverage with sentiment analysis
+                </p>
+              </Card>
+              <Card className="p-6 bg-card/50 backdrop-blur-sm border-primary/20">
+                <div className="flex items-center gap-4 mb-4">
+                  <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center">
+                    <Zap className="w-6 h-6 text-primary" />
+                  </div>
+                  <h2 className="font-semibold text-lg">xAI Grok Powered</h2>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  Advanced AI analysis with live search across X, web, and news sources
                 </p>
               </Card>
             </section>
