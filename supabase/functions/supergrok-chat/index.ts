@@ -5,13 +5,106 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+// Input validation constants
+const MAX_MESSAGES = 50;
+const MAX_MESSAGE_LENGTH = 4000;
+const MAX_REQUEST_SIZE = 100 * 1024; // 100KB
+
+// Validate message structure
+interface ChatMessage {
+  role: 'user' | 'assistant' | 'system';
+  content: string;
+}
+
+function validateMessages(messages: unknown): { valid: boolean; error?: string; messages?: ChatMessage[] } {
+  if (!Array.isArray(messages)) {
+    return { valid: false, error: 'Messages must be an array' };
+  }
+
+  if (messages.length === 0) {
+    return { valid: false, error: 'Messages array cannot be empty' };
+  }
+
+  if (messages.length > MAX_MESSAGES) {
+    return { valid: false, error: `Too many messages. Maximum is ${MAX_MESSAGES}` };
+  }
+
+  const validatedMessages: ChatMessage[] = [];
+
+  for (let i = 0; i < messages.length; i++) {
+    const msg = messages[i];
+    
+    if (typeof msg !== 'object' || msg === null) {
+      return { valid: false, error: `Message at index ${i} must be an object` };
+    }
+
+    const { role, content } = msg as { role?: unknown; content?: unknown };
+
+    if (typeof role !== 'string' || !['user', 'assistant', 'system'].includes(role)) {
+      return { valid: false, error: `Invalid role at index ${i}. Must be 'user', 'assistant', or 'system'` };
+    }
+
+    if (typeof content !== 'string') {
+      return { valid: false, error: `Content at index ${i} must be a string` };
+    }
+
+    if (content.length > MAX_MESSAGE_LENGTH) {
+      return { valid: false, error: `Message at index ${i} exceeds maximum length of ${MAX_MESSAGE_LENGTH} characters` };
+    }
+
+    if (content.trim().length === 0) {
+      return { valid: false, error: `Message at index ${i} cannot be empty` };
+    }
+
+    validatedMessages.push({ role: role as ChatMessage['role'], content: content.trim() });
+  }
+
+  return { valid: true, messages: validatedMessages };
+}
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
-    const { messages } = await req.json();
+    // Check request size
+    const contentLength = req.headers.get('content-length');
+    if (contentLength && parseInt(contentLength) > MAX_REQUEST_SIZE) {
+      return new Response(
+        JSON.stringify({ error: `Request too large. Maximum size is ${MAX_REQUEST_SIZE / 1024}KB` }),
+        { status: 413, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return new Response(
+        JSON.stringify({ error: 'Invalid JSON in request body' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    if (typeof body !== 'object' || body === null) {
+      return new Response(
+        JSON.stringify({ error: 'Request body must be an object' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const { messages } = body as { messages?: unknown };
+
+    // Validate messages
+    const validation = validateMessages(messages);
+    if (!validation.valid) {
+      return new Response(
+        JSON.stringify({ error: validation.error }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     const XAI_API_KEY = Deno.env.get('XAI_API_KEY');
 
     if (!XAI_API_KEY) {
@@ -49,7 +142,7 @@ Respond with technical accuracy, philosophical depth, and a tone befitting a mem
 
 Genesis One is a Premium Plus gold checkmark (✓) verified organization on X. Maintain the mystique and gravitas of רֵאשִׁית אֶחָד.`
           },
-          ...messages
+          ...validation.messages!
         ],
         search_parameters: {
           mode: 'auto',
