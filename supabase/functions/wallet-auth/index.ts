@@ -44,6 +44,29 @@ function parseAuthMessage(message: string): { wallet: string; timestamp: number 
   }
 }
 
+// Extract user ID from JWT authorization header
+async function extractUserIdFromAuth(authHeader: string | null, supabaseUrl: string, supabaseServiceKey: string): Promise<string | null> {
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return null;
+  }
+
+  try {
+    const token = authHeader.replace('Bearer ', '');
+    const supabaseClient = createClient(supabaseUrl, supabaseServiceKey);
+    const { data: { user }, error } = await supabaseClient.auth.getUser(token);
+    
+    if (error || !user) {
+      console.log('Could not extract user from token:', error?.message);
+      return null;
+    }
+
+    return user.id;
+  } catch (error) {
+    console.error('Error extracting user from auth:', error);
+    return null;
+  }
+}
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -116,21 +139,78 @@ serve(async (req) => {
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
     
-    // Store the verification record
+    // Try to extract authenticated user from request
+    const authHeader = req.headers.get('authorization');
+    const userId = await extractUserIdFromAuth(authHeader, supabaseUrl, supabaseServiceKey);
+    
+    if (!userId) {
+      // No authenticated user - return error requiring authentication
+      return new Response(
+        JSON.stringify({ 
+          error: 'Authentication required',
+          message: 'You must be logged in to verify a wallet. Please sign in first.',
+          verified: false
+        }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    console.log('Linking wallet verification to user:', userId);
+    
+    // Check if this wallet is already verified by another user
+    const { data: existingVerification } = await supabase
+      .from('blockchain_verifications')
+      .select('user_id')
+      .eq('wallet_address', address.toLowerCase())
+      .eq('verified', true)
+      .single();
+
+    if (existingVerification && existingVerification.user_id !== userId) {
+      return new Response(
+        JSON.stringify({ 
+          error: 'Wallet already linked',
+          message: 'This wallet is already verified by another account.',
+          verified: false
+        }),
+        { status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+    
+    // Store the verification record with actual user_id
     const { error: verificationError } = await supabase
       .from('blockchain_verifications')
-      .insert({
+      .upsert({
         wallet_address: address.toLowerCase(),
         signature,
         message,
         verified: true,
         verified_at: new Date().toISOString(),
-        user_id: '00000000-0000-0000-0000-000000000000' // Placeholder - will be updated when linked to user
+        user_id: userId
+      }, {
+        onConflict: 'wallet_address'
       });
     
     if (verificationError) {
       console.error('Failed to store verification:', verificationError);
-      // Continue anyway - verification was successful
+      return new Response(
+        JSON.stringify({ 
+          error: 'Failed to store verification',
+          details: verificationError.message,
+          verified: false
+        }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Also update the user's profile with the wallet address
+    const { error: profileError } = await supabase
+      .from('profiles')
+      .update({ wallet_address: address.toLowerCase() })
+      .eq('user_id', userId);
+
+    if (profileError) {
+      console.log('Could not update profile wallet address:', profileError.message);
+      // Continue - verification was successful even if profile update failed
     }
     
     return new Response(
@@ -138,7 +218,8 @@ serve(async (req) => {
         success: true, 
         verified: true,
         address: address.toLowerCase(),
-        message: 'Wallet verified successfully. You can now link this wallet to your account.'
+        user_id: userId,
+        message: 'Wallet verified and linked to your account successfully.'
       }),
       { 
         status: 200, 

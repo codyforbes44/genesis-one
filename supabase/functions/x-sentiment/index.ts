@@ -5,7 +5,13 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-const CRYPTO_TOPICS = [
+// Input validation constants
+const MAX_TOPICS = 20;
+const MAX_SYMBOL_LENGTH = 10;
+const MAX_NAME_LENGTH = 50;
+const MAX_REQUEST_SIZE = 50 * 1024; // 50KB
+
+const DEFAULT_CRYPTO_TOPICS = [
   { symbol: 'BTC', name: 'Bitcoin' },
   { symbol: 'ETH', name: 'Ethereum' },
   { symbol: 'SOL', name: 'Solana' },
@@ -13,23 +19,120 @@ const CRYPTO_TOPICS = [
   { symbol: 'DOGE', name: 'Dogecoin' },
 ];
 
+interface CryptoTopic {
+  symbol: string;
+  name: string;
+}
+
+function validateTopics(topics: unknown): { valid: boolean; error?: string; topics?: CryptoTopic[] } {
+  // If not provided or null, use defaults
+  if (topics === undefined || topics === null) {
+    return { valid: true, topics: DEFAULT_CRYPTO_TOPICS };
+  }
+
+  if (!Array.isArray(topics)) {
+    return { valid: false, error: 'Topics must be an array' };
+  }
+
+  if (topics.length === 0) {
+    return { valid: true, topics: DEFAULT_CRYPTO_TOPICS };
+  }
+
+  if (topics.length > MAX_TOPICS) {
+    return { valid: false, error: `Too many topics. Maximum is ${MAX_TOPICS}` };
+  }
+
+  const validatedTopics: CryptoTopic[] = [];
+
+  for (let i = 0; i < topics.length; i++) {
+    const topic = topics[i];
+
+    if (typeof topic !== 'object' || topic === null) {
+      return { valid: false, error: `Topic at index ${i} must be an object` };
+    }
+
+    const { symbol, name } = topic as { symbol?: unknown; name?: unknown };
+
+    if (typeof symbol !== 'string' || symbol.trim().length === 0) {
+      return { valid: false, error: `Topic at index ${i} must have a valid symbol` };
+    }
+
+    if (symbol.length > MAX_SYMBOL_LENGTH) {
+      return { valid: false, error: `Symbol at index ${i} exceeds maximum length of ${MAX_SYMBOL_LENGTH}` };
+    }
+
+    if (typeof name !== 'string' || name.trim().length === 0) {
+      return { valid: false, error: `Topic at index ${i} must have a valid name` };
+    }
+
+    if (name.length > MAX_NAME_LENGTH) {
+      return { valid: false, error: `Name at index ${i} exceeds maximum length of ${MAX_NAME_LENGTH}` };
+    }
+
+    // Sanitize: only allow alphanumeric and spaces
+    const sanitizedSymbol = symbol.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const sanitizedName = name.trim().replace(/[^a-zA-Z0-9\s-]/g, '');
+
+    if (sanitizedSymbol.length === 0 || sanitizedName.length === 0) {
+      return { valid: false, error: `Topic at index ${i} contains invalid characters` };
+    }
+
+    validatedTopics.push({ symbol: sanitizedSymbol, name: sanitizedName });
+  }
+
+  return { valid: true, topics: validatedTopics };
+}
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
+    // Check request size
+    const contentLength = req.headers.get('content-length');
+    if (contentLength && parseInt(contentLength) > MAX_REQUEST_SIZE) {
+      return new Response(
+        JSON.stringify({ error: `Request too large. Maximum size is ${MAX_REQUEST_SIZE / 1024}KB` }),
+        { status: 413, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     const XAI_API_KEY = Deno.env.get('XAI_API_KEY');
 
     if (!XAI_API_KEY) {
       throw new Error('XAI_API_KEY is not configured');
     }
 
-    const { topics = CRYPTO_TOPICS } = await req.json().catch(() => ({}));
+    // Parse request body with explicit error handling
+    let body: { topics?: unknown } = {};
+    try {
+      const text = await req.text();
+      if (text && text.trim()) {
+        body = JSON.parse(text);
+      }
+    } catch (parseError) {
+      console.error('JSON parse error:', parseError);
+      return new Response(
+        JSON.stringify({ error: 'Invalid JSON in request body' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
 
-    console.log('X Sentiment analysis request received');
+    // Validate topics
+    const validation = validateTopics(body.topics);
+    if (!validation.valid) {
+      return new Response(
+        JSON.stringify({ error: validation.error }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
 
-    const prompt = `Analyze the current sentiment on X (Twitter) for these cryptocurrencies: ${topics.map((t: any) => `${t.name} (${t.symbol})`).join(', ')}.
+    const topics = validation.topics!;
+
+    console.log('X Sentiment analysis request received for', topics.length, 'topics');
+
+    const prompt = `Analyze the current sentiment on X (Twitter) for these cryptocurrencies: ${topics.map((t) => `${t.name} (${t.symbol})`).join(', ')}.
 
 For EACH cryptocurrency, provide:
 1. Overall sentiment: bullish, bearish, or neutral
@@ -124,7 +227,7 @@ Format your response as valid JSON with this structure:
       console.error('Failed to parse sentiment JSON:', e);
       // Return a fallback structure
       sentimentData = {
-        coins: topics.map((t: any) => ({
+        coins: topics.map((t) => ({
           symbol: t.symbol,
           name: t.name,
           sentiment: 'neutral',
