@@ -119,6 +119,47 @@ export type Database = {
         }
         Relationships: []
       }
+      application_committee_reviews: {
+        Row: {
+          application_stage_id: string
+          committee_notes: string | null
+          created_at: string
+          id: string
+          internal_score: number | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          updated_at: string
+        }
+        Insert: {
+          application_stage_id: string
+          committee_notes?: string | null
+          created_at?: string
+          id?: string
+          internal_score?: number | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          application_stage_id?: string
+          committee_notes?: string | null
+          created_at?: string
+          id?: string
+          internal_score?: number | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "application_committee_reviews_application_stage_id_fkey"
+            columns: ["application_stage_id"]
+            isOneToOne: false
+            referencedRelation: "application_stages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       application_stages: {
         Row: {
           access_request_id: string | null
