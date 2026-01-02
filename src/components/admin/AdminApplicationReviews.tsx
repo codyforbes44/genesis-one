@@ -15,7 +15,8 @@ import {
   Star, 
   Save,
   User,
-  Calendar
+  Calendar,
+  Eye
 } from "lucide-react";
 import {
   Dialog,
@@ -24,6 +25,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { ApplicationDetailsModal } from "./ApplicationDetailsModal";
 import type { Tables } from "@/integrations/supabase/types";
 
 type ApplicationStage = Tables<"application_stages">;
@@ -46,6 +48,8 @@ export const AdminApplicationReviews = () => {
   const [internalScore, setInternalScore] = useState<number | "">("");
   const [saving, setSaving] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [detailsApp, setDetailsApp] = useState<ApplicationWithReview | null>(null);
 
   useEffect(() => {
     fetchApplications();
@@ -254,6 +258,19 @@ export const AdminApplicationReviews = () => {
                 </div>
 
                 <div className="flex flex-col gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setDetailsApp(app);
+                      setDetailsOpen(true);
+                    }}
+                    className="border-accent/30"
+                  >
+                    <Eye className="w-4 h-4 mr-2" />
+                    Details
+                  </Button>
+
                   <Dialog open={dialogOpen && selectedApp?.id === app.id} onOpenChange={setDialogOpen}>
                     <DialogTrigger asChild>
                       <Button
@@ -326,6 +343,12 @@ export const AdminApplicationReviews = () => {
           </Card>
         ))
       )}
+
+      <ApplicationDetailsModal
+        application={detailsApp}
+        open={detailsOpen}
+        onOpenChange={setDetailsOpen}
+      />
     </div>
   );
 };
