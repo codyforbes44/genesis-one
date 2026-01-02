@@ -8,6 +8,7 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AdminSidebar } from "@/components/layout/AdminSidebar";
 import { AdminOverview } from "@/pages/admin/AdminOverview";
 import { AdminAccessRequests } from "@/components/admin/AdminAccessRequests";
+import { AdminApplicationReviews } from "@/components/admin/AdminApplicationReviews";
 import { AdminMembers } from "@/components/admin/AdminMembers";
 import { AdminBlockchain } from "@/components/admin/AdminBlockchain";
 import { AdminAPIKeys } from "@/components/admin/AdminAPIKeys";
@@ -124,6 +125,7 @@ const Admin = () => {
             <Routes>
               <Route index element={<AdminOverview />} />
               <Route path="requests" element={<AdminAccessRequests />} />
+              <Route path="applications" element={<AdminApplicationReviews />} />
               <Route path="members" element={<AdminMembers />} />
               <Route path="blockchain" element={<AdminBlockchain />} />
               <Route path="api-keys" element={<AdminAPIKeys />} />
