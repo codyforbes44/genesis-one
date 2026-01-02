@@ -26,6 +26,7 @@ import {
 const mainItems = [
   { title: "Overview", url: "/admin", icon: BarChart },
   { title: "Access Requests", url: "/admin/requests", icon: FileText },
+  { title: "Applications", url: "/admin/applications", icon: Zap },
   { title: "Members", url: "/admin/members", icon: Users },
   { title: "Blockchain", url: "/admin/blockchain", icon: Shield },
 ];
