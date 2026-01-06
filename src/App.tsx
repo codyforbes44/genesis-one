@@ -5,6 +5,11 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { SkipToContent } from "./hooks/useAccessibility";
+import { AuthProvider } from "@/context/AuthContext";
+import { Suspense, lazy } from "react";
+import { Loader2 } from "lucide-react";
+
+// Eagerly loaded pages (critical path)
 import BlockchainHome from "./pages/BlockchainHome";
 import Whitepaper from "./pages/Whitepaper";
 import Home from "./pages/Home";
@@ -52,59 +57,68 @@ const queryClient = new QueryClient({
   },
 });
 
+// Loading fallback component
+const PageLoader = () => (
+  <div className="min-h-screen bg-background flex items-center justify-center">
+    <Loader2 className="w-8 h-8 animate-spin text-primary" />
+  </div>
+);
+
 const App = () => (
   <ErrorBoundary>
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <SkipToContent />
-        <Toaster />
-        <Sonner />
-        <PWAInstallPrompt />
-      <BrowserRouter>
-        <Routes>
-          {/* New blockchain landing page */}
-          <Route path="/" element={<BlockchainHome />} />
-          <Route path="/whitepaper" element={<Whitepaper />} />
-          <Route path="/faucet" element={<Faucet />} />
-          <Route path="/explorer" element={<Explorer />} />
-          
-          {/* Legacy investor portal (accessible via /portal) */}
-          <Route path="/portal" element={<Home />} />
-          <Route path="/manifesto" element={<Manifesto />} />
-          <Route path="/membership" element={<Membership />} />
-          <Route path="/network" element={<Network />} />
-          <Route path="/grok" element={<Grok />} />
-          <Route path="/launchpad" element={<ProtectedRoute><Launchpad /></ProtectedRoute>} />
-          <Route path="/swap" element={<Swap />} />
-          <Route path="/trade" element={<ProtectedRoute><Trade /></ProtectedRoute>} />
-          <Route path="/analyze" element={<Analyze />} />
-          <Route path="/wallet" element={<ProtectedRoute><Wallet /></ProtectedRoute>} />
-          <Route path="/rewards" element={<ProtectedRoute><Rewards /></ProtectedRoute>} />
-          <Route path="/discover" element={<Discover />} />
-          <Route path="/library" element={<Library />} />
-          <Route path="/insights" element={<Insights />} />
-          <Route path="/request-access" element={<RequestAccess />} />
-          <Route path="/research" element={<Research />} />
-          <Route path="/documentation" element={<Documentation />} />
-          <Route path="/code-repository" element={<CodeRepository />} />
-          <Route path="/security" element={<Security />} />
-          <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-          <Route path="/terms-of-service" element={<TermsOfService />} />
-          <Route path="/code-of-conduct" element={<CodeOfConduct />} />
-          <Route path="/comparison" element={<Comparison />} />
-          <Route path="/apply" element={<ProtectedRoute><Apply /></ProtectedRoute>} />
-          <Route path="/community" element={<Community />} />
-          <Route path="/referrals" element={<ProtectedRoute><Referrals /></ProtectedRoute>} />
-          <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-          <Route path="/auth" element={<Auth />} />
-          <Route path="/admin/*" element={<ProtectedRoute><Admin /></ProtectedRoute>} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
-</ErrorBoundary>
+      <AuthProvider>
+        <TooltipProvider>
+          <SkipToContent />
+          <Toaster />
+          <Sonner />
+          <PWAInstallPrompt />
+          <BrowserRouter>
+            <Routes>
+              {/* New blockchain landing page */}
+              <Route path="/" element={<BlockchainHome />} />
+              <Route path="/whitepaper" element={<Whitepaper />} />
+              <Route path="/faucet" element={<Faucet />} />
+              <Route path="/explorer" element={<Explorer />} />
+              
+              {/* Legacy investor portal (accessible via /portal) */}
+              <Route path="/portal" element={<Home />} />
+              <Route path="/manifesto" element={<Manifesto />} />
+              <Route path="/membership" element={<Membership />} />
+              <Route path="/network" element={<Network />} />
+              <Route path="/grok" element={<Grok />} />
+              <Route path="/launchpad" element={<ProtectedRoute><Launchpad /></ProtectedRoute>} />
+              <Route path="/swap" element={<Swap />} />
+              <Route path="/trade" element={<ProtectedRoute><Trade /></ProtectedRoute>} />
+              <Route path="/analyze" element={<Analyze />} />
+              <Route path="/wallet" element={<ProtectedRoute><Wallet /></ProtectedRoute>} />
+              <Route path="/rewards" element={<ProtectedRoute><Rewards /></ProtectedRoute>} />
+              <Route path="/discover" element={<Discover />} />
+              <Route path="/library" element={<Library />} />
+              <Route path="/insights" element={<Insights />} />
+              <Route path="/request-access" element={<RequestAccess />} />
+              <Route path="/research" element={<Research />} />
+              <Route path="/documentation" element={<Documentation />} />
+              <Route path="/code-repository" element={<CodeRepository />} />
+              <Route path="/security" element={<Security />} />
+              <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+              <Route path="/terms-of-service" element={<TermsOfService />} />
+              <Route path="/code-of-conduct" element={<CodeOfConduct />} />
+              <Route path="/comparison" element={<Comparison />} />
+              <Route path="/apply" element={<ProtectedRoute><Apply /></ProtectedRoute>} />
+              <Route path="/community" element={<Community />} />
+              <Route path="/referrals" element={<ProtectedRoute><Referrals /></ProtectedRoute>} />
+              <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+              <Route path="/auth" element={<Auth />} />
+              <Route path="/admin/*" element={<ProtectedRoute><Admin /></ProtectedRoute>} />
+              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </BrowserRouter>
+        </TooltipProvider>
+      </AuthProvider>
+    </QueryClientProvider>
+  </ErrorBoundary>
 );
 
 export default App;

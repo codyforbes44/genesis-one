@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { WalletConnect } from "@/components/WalletConnect";
 import {
@@ -29,6 +28,7 @@ import {
   Shield, 
   Menu, 
   ChevronRight,
+  Command,
 } from "lucide-react";
 import genesisLogo from "@/assets/chains/genesis.svg";
 import { cn } from "@/lib/utils";
@@ -38,47 +38,41 @@ import {
   resourcesNavItems,
   mobileNavCategories,
 } from "@/config/navigation";
-import type { User } from "@supabase/supabase-js";
+import { useAuth } from "@/context/AuthContext";
 
 export const Header = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const [user, setUser] = useState<User | null>(null);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const { user, isAdmin, signOut } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  // Keyboard shortcuts
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user ?? null);
-      if (session?.user) checkAdminStatus(session.user.id);
-    });
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
-      if (session?.user) {
-        checkAdminStatus(session.user.id);
-      } else {
-        setIsAdmin(false);
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Cmd/Ctrl + K for search (future feature)
+      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+        e.preventDefault();
+        // Could open a command palette here
       }
-    });
+      
+      // Cmd/Ctrl + / for help
+      if ((e.metaKey || e.ctrlKey) && e.key === "/") {
+        e.preventDefault();
+        navigate("/documentation");
+      }
 
-    return () => subscription.unsubscribe();
-  }, []);
+      // Escape to close mobile menu
+      if (e.key === "Escape" && mobileMenuOpen) {
+        setMobileMenuOpen(false);
+      }
+    };
 
-  const checkAdminStatus = async (userId: string) => {
-    const { data } = await supabase
-      .from('user_roles')
-      .select('role')
-      .eq('user_id', userId)
-      .eq('role', 'admin')
-      .maybeSingle();
-    setIsAdmin(!!data);
-  };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [mobileMenuOpen, navigate]);
 
   const handleSignOut = async () => {
-    await supabase.auth.signOut();
-    setUser(null);
-    setIsAdmin(false);
+    await signOut();
     navigate("/");
   };
 
