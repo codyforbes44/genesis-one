@@ -13,6 +13,9 @@ import { AdminMembers } from "@/components/admin/AdminMembers";
 import { AdminBlockchain } from "@/components/admin/AdminBlockchain";
 import { AdminAPIKeys } from "@/components/admin/AdminAPIKeys";
 import { AdminAnalytics } from "@/components/admin/AdminAnalytics";
+import { AdminNetworkMonitoring } from "@/components/admin/AdminNetworkMonitoring";
+import { AdminSettings } from "@/components/admin/AdminSettings";
+import { BreadcrumbNav } from "@/components/ui/breadcrumb-nav";
 
 const Admin = () => {
   const navigate = useNavigate();
@@ -122,6 +125,7 @@ const Admin = () => {
 
           {/* Main Content */}
           <main className="flex-1 p-6 overflow-auto">
+            <BreadcrumbNav className="mb-6" />
             <Routes>
               <Route index element={<AdminOverview />} />
               <Route path="requests" element={<AdminAccessRequests />} />
@@ -130,16 +134,8 @@ const Admin = () => {
               <Route path="blockchain" element={<AdminBlockchain />} />
               <Route path="api-keys" element={<AdminAPIKeys />} />
               <Route path="analytics" element={<AdminAnalytics />} />
-              <Route path="network" element={
-                <div className="text-center py-12">
-                  <p className="text-muted-foreground">Network monitoring coming soon...</p>
-                </div>
-              } />
-              <Route path="settings" element={
-                <div className="text-center py-12">
-                  <p className="text-muted-foreground">Settings panel coming soon...</p>
-                </div>
-              } />
+              <Route path="network" element={<AdminNetworkMonitoring />} />
+              <Route path="settings" element={<AdminSettings />} />
             </Routes>
           </main>
         </div>

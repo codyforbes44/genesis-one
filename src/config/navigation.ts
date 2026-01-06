@@ -73,7 +73,7 @@ export const resourcesNavItems: NavItem[] = [
 
 // Blockchain/Explorer items
 export const blockchainNavItems: NavItem[] = [
-  { path: "/blockchain", label: "Genesis One", icon: Globe, description: "Layer 1 chain" },
+  { path: "/", label: "Genesis One", icon: Globe, description: "Layer 1 chain" },
   { path: "/explorer", label: "Explorer", icon: Search, description: "Block explorer" },
   { path: "/faucet", label: "Faucet", icon: Droplets, description: "Test tokens" },
   { path: "/whitepaper", label: "Whitepaper", icon: FileText, description: "Technical paper" },
