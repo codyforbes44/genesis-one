@@ -8,6 +8,13 @@
       "when": 1795893291036,
       "tag": "0000_tighten_public_read_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795893344801,
+      "tag": "0001_restrict_research_reports_to_members",
+      "breakpoints": true
     }
   ]
 }
